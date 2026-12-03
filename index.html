@@ -21,12 +21,15 @@ input,select,textarea{width:100%;padding:11px;margin:5px 0;border-radius:10px;bo
 .del{background:#ef4444;color:#fff;padding:6px 10px}
 .edit{background:#22c55e;color:#fff;padding:6px 10px}
 .pay{background:#3b82f6;color:#fff;padding:6px 10px}
+.share{background:#25D366;color:#fff;padding:6px 10px}
+.copy{background:#f59e0b;color:#000;padding:6px 10px}
 .hidden{display:none!important}
 .box{background:#1e293b;padding:14px;border-radius:14px;margin-bottom:12px}
 .flex{display:flex;gap:8px}
 .small{font-size:12px;color:#94a3b8}
 .alert{background:#ef4444;padding:12px;border-radius:12px;margin:10px 0;font-weight:700;text-align:center}
 .item{border-bottom:1px solid #334155;padding:10px 0}
+.receipt{background:#0f172a;border:1px dashed #facc15;padding:12px;border-radius:12px;margin:10px 0}
 </style>
 </head>
 <body>
@@ -65,6 +68,7 @@ input,select,textarea{width:100%;padding:11px;margin:5px 0;border-radius:10px;bo
     <button class="tab" data-tab="debt">دين</button>
     <button class="tab" data-tab="free">عمل حر</button>
     <button class="tab" data-tab="exp">مصاريف</button>
+    <button class="tab" data-tab="log">سجل الدفعات</button>
     <button class="tab" data-tab="clients">الزبائن</button>
     <button class="tab" data-tab="settings">إعدادات</button>
   </div>
@@ -141,6 +145,30 @@ input,select,textarea{width:100%;padding:11px;margin:5px 0;border-radius:10px;bo
     <div id="listExp"></div>
   </div>
 
+  <!-- سجل الدفعات الجديد -->
+  <div id="tab-log" class="box tab-content hidden">
+    <h3>🧾 سجل الدفعات - دفع / استلام</h3>
+    <p class="small">سجل أي دفعة هون، وبعدين شاركها مع الشخص كوصل واتساب.</p>
+    <input id="l_person" placeholder="اسم الشخص">
+    <div class="flex">
+      <select id="l_type">
+        <option value="استلمت منه">✅ استلمت منه</option>
+        <option value="دفعت له">💸 دفعت له</option>
+      </select>
+      <select id="l_cur"><option value="SYP">ل.س</option><option value="USD">$</option></select>
+    </div>
+    <div class="flex">
+      <input id="l_amount" type="number" placeholder="مبلغ الدفعة">
+      <input id="l_remain" type="number" placeholder="الباقي عليه / عليك (اختياري)">
+    </div>
+    <input id="l_date" type="date">
+    <input id="l_phone" placeholder="رقم واتساب الشخص (اختياري) مثال 9639XXXXXXXX">
+    <textarea id="l_note" placeholder="سبب الدفعة - مثلاً: دفعة موبايل نوت 13"></textarea>
+    <button class="btn" id="addLogBtn">حفظ الدفعة + سجل ✅</button>
+    <input id="searchLog" placeholder="🔍 بحث باسم الشخص...">
+    <div id="listLog"></div>
+  </div>
+
   <!-- زبائن -->
   <div id="tab-clients" class="box tab-content hidden">
     <h3>👥 الزبائن والأشخاص</h3>
@@ -162,9 +190,10 @@ input,select,textarea{width:100%;padding:11px;margin:5px 0;border-radius:10px;bo
 </div>
 
 <script>
-let data = JSON.parse(localStorage.getItem('myAcc2') || '{"buy":[],"debt":[],"free":[],"exp":[]}');
+let raw = JSON.parse(localStorage.getItem('myAcc2') || '{"buy":[],"debt":[],"free":[],"exp":[]}');
+let data = { buy: raw.buy||[], debt: raw.debt||[], free: raw.free||[], exp: raw.exp||[], log: raw.log||[] };
 let pass = localStorage.getItem('myPass') || '1234';
-let editIndex = { buy: -1, debt: -1, free: -1, exp: -1 };
+let editIndex = { buy: -1, debt: -1, free: -1, exp: -1, log: -1 };
 
 const $ = id => document.getElementById(id);
 const fmt = (n, c) => Number(n || 0).toLocaleString('en') + ' ' + (c === 'USD' ? '$' : 'ل.س');
@@ -194,7 +223,55 @@ function resetForm(prefix) {
     ['e_item','e_amount','e_note'].forEach(id => $(id).value = '');
     $('e_date').value = todayStr();
   }
+  if (prefix === 'l') {
+    ['l_person','l_amount','l_remain','l_phone','l_note'].forEach(id => $(id).value = '');
+    $('l_date').value = todayStr();
+  }
 }
+
+// --- توليد نص الوصل للمشاركة ---
+function receiptText(x){
+  let t = `🧾 وصل دفع / استلام\n`;
+  t += `----------------\n`;
+  t += `👤 الشخص: ${x.person}\n`;
+  t += `🔄 العملية: ${x.type}\n`;
+  t += `💰 المبلغ: ${fmt(x.amount, x.cur)}\n`;
+  if(x.remain !== '' && x.remain != null && !isNaN(x.remain)) t += `📌 الباقي: ${fmt(x.remain, x.cur)}\n`;
+  t += `📅 التاريخ: ${x.date}\n`;
+  if(x.note) t += `📝 ملاحظة: ${x.note}\n`;
+  t += `----------------\n`;
+  t += `حساباتي - أحمد القواص`;
+  return t;
+}
+
+window.shareLog = function(i){
+  const x = data.log[i];
+  const text = receiptText(x);
+  const phone = (x.phone||'').replace(/\D/g,'');
+  if(phone){
+    window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(text), '_blank');
+  } else {
+    if(navigator.share){
+      navigator.share({title:'وصل دفع', text:text}).catch(()=>{});
+    } else {
+      window.open('https://wa.me/?text='+encodeURIComponent(text), '_blank');
+    }
+  }
+};
+window.copyLog = function(i){
+  const text = receiptText(data.log[i]);
+  navigator.clipboard.writeText(text).then(()=>alert('تم نسخ الوصل ✅\nالصقو بأي مكان')).catch(()=>{ prompt('انسخ الوصل:', text); });
+};
+window.sharePersonLog = function(person){
+  const list = data.log.filter(x=>x.person===person);
+  let t = `🧾 كشف حساب - ${person}\n----------------\n`;
+  list.forEach(x=>{
+    t += `${x.date} | ${x.type} | ${fmt(x.amount, x.cur)}${x.note ? ' | '+x.note : ''}\n`;
+  });
+  t += `----------------\nإجمالي العمليات: ${list.length}`;
+  if(navigator.share){ navigator.share({title:'كشف حساب '+person, text:t}).catch(()=>{}); }
+  else window.open('https://wa.me/?text='+encodeURIComponent(t), '_blank');
+};
 
 document.querySelectorAll('#tabs .tab').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -209,15 +286,15 @@ $('loginBtn').addEventListener('click', () => {
   if ($('pass').value === pass) {
     $('login').classList.add('hidden');
     $('app').classList.remove('hidden');
-    $('b_date').value = $('d_date').value = $('f_date').value = $('e_date').value = todayStr();
+    $('b_date').value = $('d_date').value = $('f_date').value = $('e_date').value = $('l_date').value = todayStr();
     render();
   } else {
     alert('كلمة السر غلط');
   }
 });
 
-['curFilter', 'rate', 'searchBuy'].forEach(id => {
-  $(id).addEventListener(id === 'searchBuy' ? 'input' : 'change', render);
+['curFilter', 'rate', 'searchBuy', 'searchLog'].forEach(id => {
+  $(id).addEventListener(id === 'searchBuy' || id === 'searchLog' ? 'input' : 'change', render);
 });
 
 function fillForm(prefix, obj) {
@@ -240,12 +317,17 @@ function fillForm(prefix, obj) {
     $('e_item').value = obj.item; $('e_amount').value = obj.amount; $('e_cur').value = obj.cur;
     $('e_date').value = obj.date; $('e_note').value = obj.note || '';
   }
+  if (prefix === 'l') {
+    $('l_person').value = obj.person; $('l_type').value = obj.type; $('l_cur').value = obj.cur;
+    $('l_amount').value = obj.amount; $('l_remain').value = obj.remain ?? ''; $('l_date').value = obj.date;
+    $('l_phone').value = obj.phone || ''; $('l_note').value = obj.note || '';
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 window.editItem = function(arr, i) {
   editIndex[arr] = i;
-  const map = { buy: 'b', debt: 'd', free: 'f', exp: 'e' };
+  const map = { buy: 'b', debt: 'd', free: 'f', exp: 'e', log: 'l' };
   fillForm(map[arr], data[arr][i]);
   alert('عدّل الحقول واضغط حفظ لتحديث السطر');
 };
@@ -270,7 +352,19 @@ window.payDebt = function(i) {
   } else {
     alert('تم تسجيل الدفعة - المتبقي: ' + fmt(d.amount - d.paid, d.cur));
   }
+  // تسجيل تلقائي بالسجل
+  data.log.unshift({
+    person: d.person,
+    type: d.dir === 'in' ? 'استلمت منه' : 'دفعت له',
+    cur: d.cur,
+    amount: Number(v),
+    remain: Math.max(0, d.amount - d.paid),
+    date: todayStr(),
+    phone: '',
+    note: 'دفعة دين - ' + (d.note || '')
+  });
   save();
+  if(confirm('بدك تشارك الوصل مع الشخص على واتساب؟')) shareLog(0);
 };
 
 $('addBuyBtn').addEventListener('click', () => {
@@ -350,6 +444,27 @@ $('addExpBtn').addEventListener('click', () => {
   save();
 });
 
+// حفظ دفعة يدوية بالسجل
+$('addLogBtn').addEventListener('click', () => {
+  const o = {
+    person: $('l_person').value.trim(),
+    type: $('l_type').value,
+    cur: $('l_cur').value,
+    amount: +$('l_amount').value || 0,
+    remain: $('l_remain').value === '' ? '' : +$('l_remain').value,
+    date: $('l_date').value || todayStr(),
+    phone: $('l_phone').value.trim(),
+    note: $('l_note').value.trim()
+  };
+  if (!o.person) return alert('اكتب اسم الشخص');
+  if (!o.amount) return alert('اكتب مبلغ الدفعة');
+  if (editIndex.log >= 0) { data.log[editIndex.log] = o; editIndex.log = -1; }
+  else data.log.unshift(o);
+  resetForm('l');
+  save();
+  if(confirm('تم الحفظ ✅ بدك تشارك الوصل مع الشخص؟')) shareLog(0);
+});
+
 $('changePassBtn').addEventListener('click', () => {
   const np = $('newPass').value.trim();
   if (!np) return alert('اكتب كلمة سر جديدة');
@@ -361,7 +476,7 @@ $('changePassBtn').addEventListener('click', () => {
 
 $('clearBtn').addEventListener('click', () => {
   if (confirm('متأكد تمسح كل البيانات؟ لا يمكن التراجع!')) {
-    data = { buy: [], debt: [], free: [], exp: [] };
+    data = { buy: [], debt: [], free: [], exp: [], log: [] };
     save();
   }
 });
@@ -384,7 +499,8 @@ $('restoreBtn').addEventListener('click', () => {
         buy: Array.isArray(parsed.buy) ? parsed.buy : [],
         debt: Array.isArray(parsed.debt) ? parsed.debt : [],
         free: Array.isArray(parsed.free) ? parsed.free : [],
-        exp: Array.isArray(parsed.exp) ? parsed.exp : []
+        exp: Array.isArray(parsed.exp) ? parsed.exp : [],
+        log: Array.isArray(parsed.log) ? parsed.log : []
       };
       save();
       alert('تم استرجاع النسخة ✅');
@@ -401,6 +517,7 @@ $('exportBtn').addEventListener('click', () => {
   data.debt.forEach(x => csv += `دين,"${x.person}",${x.amount - (x.paid || 0)},${x.cur},${x.date},${x.status}\n`);
   data.free.forEach(x => csv += `عمل حر,"${x.client}",${x.amount},${x.cur},${x.date},${x.status}\n`);
   data.exp.forEach(x => csv += `مصروف,"${x.item}",${x.amount},${x.cur},${x.date},\n`);
+  data.log.forEach(x => csv += `${x.type},"${x.person}",${x.amount},${x.cur},${x.date},${x.note||''}\n`);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }));
   a.download = 'hasabati-' + todayStr() + '.csv';
@@ -415,7 +532,6 @@ function render() {
     if (f === cur) return val;
     if (f === 'USD') return cur === 'SYP' ? val / rate : val;
     if (f === 'SYP') return cur === 'USD' ? val * rate : val;
-    // ALL -> موحد بالدولار
     return cur === 'USD' ? val : val / rate;
   };
 
@@ -491,12 +607,26 @@ function render() {
     <div class="item"><b>${x.item}</b> - ${fmt(x.amount, x.cur)} | ${x.date}<br><span class="small">${x.note || ''}</span><br><button class="edit" onclick="editItem('exp',${i})">تعديل</button> <button class="del" onclick="del('exp',${i})">حذف</button></div>
   `).join('') || '<p class="small">لا يوجد</p>');
 
+  const ql = ($('searchLog').value || '').toLowerCase();
+  $('listLog').innerHTML = '<h4>كل الدفعات</h4>' + (data.log
+    .map((x, i) => ({x, i}))
+    .filter(({x}) => x.person.toLowerCase().includes(ql))
+    .map(({x, i}) => `
+    <div class="item"><div class="receipt">🧾 <b>${x.person}</b> - ${x.type} - <b>${fmt(x.amount, x.cur)}</b><br>
+    ${x.remain !== '' && x.remain != null ? `📌 الباقي: ${fmt(x.remain, x.cur)}<br>` : ''}
+    📅 ${x.date} ${x.note ? `<br><span class="small">${x.note}</span>` : ''}</div>
+    <button class="share" onclick="shareLog(${i})">📤 مشاركة واتساب</button>
+    <button class="copy" onclick="copyLog(${i})">📋 نسخ الوصل</button>
+    <button class="edit" onclick="editItem('log',${i})">تعديل</button>
+    <button class="del" onclick="del('log',${i})">حذف</button></div>
+  `).join('') || '<p class="small">لا يوجد دفعات بعد</p>');
+
   const clients = {};
-  [...data.buy.map(x => x.person), ...data.debt.map(x => x.person), ...data.free.map(x => x.client)]
+  [...data.buy.map(x => x.person), ...data.debt.map(x => x.person), ...data.free.map(x => x.client), ...data.log.map(x => x.person)]
     .forEach(n => { if (n) clients[n] = (clients[n] || 0) + 1; });
 
   $('listClients').innerHTML = Object.keys(clients).map(n => `
-    <div style="padding:8px;border-bottom:1px solid #334155">👤 <b>${n}</b> - ${clients[n]} عملية</div>
+    <div style="padding:8px;border-bottom:1px solid #334155">👤 <b>${n}</b> - ${clients[n]} عملية <button class="share" style="float:left" onclick="sharePersonLog('${n.replace(/'/g,"\\'")}')">📤 كشف حسابو</button></div>
   `).join('') || '<p class="small">لا يوجد زبائن بعد</p>';
 }
 </script>
