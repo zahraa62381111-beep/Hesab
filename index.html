@@ -73,7 +73,6 @@ input,select,textarea{width:100%;padding:11px;margin:5px 0;border-radius:10px;bo
     <button class="tab" data-tab="settings">إعدادات</button>
   </div>
 
-  <!-- شراء بيع -->
   <div id="tab-buy" class="box tab-content">
     <h3>➕ شراء / بيع</h3>
     <input id="b_item" placeholder="اسم الغرض">
@@ -93,7 +92,6 @@ input,select,textarea{width:100%;padding:11px;margin:5px 0;border-radius:10px;bo
     <div id="listBuy"></div>
   </div>
 
-  <!-- دين -->
   <div id="tab-debt" class="box tab-content hidden">
     <h3>➕ دين جديد</h3>
     <input id="d_person" placeholder="اسم الشخص">
@@ -112,7 +110,6 @@ input,select,textarea{width:100%;padding:11px;margin:5px 0;border-radius:10px;bo
     <div id="listDebt"></div>
   </div>
 
-  <!-- عمل حر -->
   <div id="tab-free" class="box tab-content hidden">
     <h3>➕ عمل حر</h3>
     <input id="f_client" placeholder="اسم الزبون">
@@ -131,7 +128,6 @@ input,select,textarea{width:100%;padding:11px;margin:5px 0;border-radius:10px;bo
     <div id="listFree"></div>
   </div>
 
-  <!-- مصاريف -->
   <div id="tab-exp" class="box tab-content hidden">
     <h3>➕ مصروف جديد</h3>
     <input id="e_item" placeholder="شو صرفت؟ أجار، بنزين، أكل...">
@@ -145,7 +141,6 @@ input,select,textarea{width:100%;padding:11px;margin:5px 0;border-radius:10px;bo
     <div id="listExp"></div>
   </div>
 
-  <!-- سجل الدفعات الجديد -->
   <div id="tab-log" class="box tab-content hidden">
     <h3>🧾 سجل الدفعات - دفع / استلام</h3>
     <p class="small">سجل أي دفعة هون، وبعدين شاركها مع الشخص كوصل واتساب.</p>
@@ -169,7 +164,6 @@ input,select,textarea{width:100%;padding:11px;margin:5px 0;border-radius:10px;bo
     <div id="listLog"></div>
   </div>
 
-  <!-- زبائن -->
   <div id="tab-clients" class="box tab-content hidden">
     <h3>👥 الزبائن والأشخاص</h3>
     <div id="listClients"></div>
@@ -177,7 +171,6 @@ input,select,textarea{width:100%;padding:11px;margin:5px 0;border-radius:10px;bo
     <button class="btn" style="background:#22c55e;margin-top:8px" id="backupBtn">💾 تحميل نسخة احتياطية</button>
   </div>
 
-  <!-- إعدادات -->
   <div id="tab-settings" class="box tab-content hidden">
     <h3>⚙️ إعدادات</h3>
     <input id="newPass" placeholder="كلمة سر جديدة">
@@ -229,7 +222,6 @@ function resetForm(prefix) {
   }
 }
 
-// --- توليد نص الوصل للمشاركة ---
 function receiptText(x){
   let t = `🧾 وصل دفع / استلام\n`;
   t += `----------------\n`;
@@ -244,23 +236,43 @@ function receiptText(x){
   return t;
 }
 
+// --- المشاركة المصلحة - بتشتغل بكل المتصفحات ---
+function showReceiptPopup(text, phone){
+  let old = document.getElementById('receiptPopup');
+  if(old) old.remove();
+  window._lastReceipt = text;
+  window._lastPhone = (phone||'').replace(/\D/g,'');
+  let div = document.createElement('div');
+  div.id = 'receiptPopup';
+  div.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.85);z-index:999;display:flex;align-items:center;justify-content:center;padding:15px';
+  div.innerHTML = `
+    <div style="background:#1e293b;width:100%;max-width:420px;border-radius:16px;padding:18px;text-align:center">
+      <h3 style="margin:0 0 10px">🧾 الوصل جاهز</h3>
+      <textarea id="receiptTextArea" readonly style="height:170px;text-align:right;direction:rtl;background:#0f172a">${text}</textarea>
+      <button onclick="copyReceiptText()" style="background:#facc15;color:#000;width:100%;font-size:16px">📋 نسخ الوصل</button>
+      <button onclick="openWhatsAppShare()" style="background:#25D366;color:#fff;width:100%;font-size:16px;margin-top:8px">📤 فتح واتساب</button>
+      <button onclick="document.getElementById('receiptPopup').remove()" style="background:#334155;color:#fff;width:100%;margin-top:8px">إغلاق</button>
+      <p style="font-size:12px;color:#94a3b8;margin-top:10px">إذا ما فتح الواتساب، اكبس نسخ وروح الصقو بالمحادثة يدوياً</p>
+    </div>`;
+  document.body.appendChild(div);
+}
+window.copyReceiptText = function(){
+  let ta = document.getElementById('receiptTextArea');
+  ta.select();
+  ta.setSelectionRange(0, 99999);
+  try{ document.execCommand('copy'); alert('تم النسخ ✅ روح الصقو بالمحادثة'); }
+  catch(e){ navigator.clipboard.writeText(window._lastReceipt).then(()=>alert('تم النسخ ✅')); }
+};
+window.openWhatsAppShare = function(){
+  let url = window._lastPhone ? 'https://wa.me/'+window._lastPhone+'?text='+encodeURIComponent(window._lastReceipt) : 'https://wa.me/?text='+encodeURIComponent(window._lastReceipt);
+  window.location.href = url;
+};
 window.shareLog = function(i){
   const x = data.log[i];
-  const text = receiptText(x);
-  const phone = (x.phone||'').replace(/\D/g,'');
-  if(phone){
-    window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(text), '_blank');
-  } else {
-    if(navigator.share){
-      navigator.share({title:'وصل دفع', text:text}).catch(()=>{});
-    } else {
-      window.open('https://wa.me/?text='+encodeURIComponent(text), '_blank');
-    }
-  }
+  showReceiptPopup(receiptText(x), x.phone);
 };
 window.copyLog = function(i){
-  const text = receiptText(data.log[i]);
-  navigator.clipboard.writeText(text).then(()=>alert('تم نسخ الوصل ✅\nالصقو بأي مكان')).catch(()=>{ prompt('انسخ الوصل:', text); });
+  showReceiptPopup(receiptText(data.log[i]), data.log[i].phone);
 };
 window.sharePersonLog = function(person){
   const list = data.log.filter(x=>x.person===person);
@@ -269,8 +281,7 @@ window.sharePersonLog = function(person){
     t += `${x.date} | ${x.type} | ${fmt(x.amount, x.cur)}${x.note ? ' | '+x.note : ''}\n`;
   });
   t += `----------------\nإجمالي العمليات: ${list.length}`;
-  if(navigator.share){ navigator.share({title:'كشف حساب '+person, text:t}).catch(()=>{}); }
-  else window.open('https://wa.me/?text='+encodeURIComponent(t), '_blank');
+  showReceiptPopup(t, '');
 };
 
 document.querySelectorAll('#tabs .tab').forEach(btn => {
@@ -352,7 +363,6 @@ window.payDebt = function(i) {
   } else {
     alert('تم تسجيل الدفعة - المتبقي: ' + fmt(d.amount - d.paid, d.cur));
   }
-  // تسجيل تلقائي بالسجل
   data.log.unshift({
     person: d.person,
     type: d.dir === 'in' ? 'استلمت منه' : 'دفعت له',
@@ -364,7 +374,6 @@ window.payDebt = function(i) {
     note: 'دفعة دين - ' + (d.note || '')
   });
   save();
-  if(confirm('بدك تشارك الوصل مع الشخص على واتساب؟')) shareLog(0);
 };
 
 $('addBuyBtn').addEventListener('click', () => {
@@ -444,7 +453,6 @@ $('addExpBtn').addEventListener('click', () => {
   save();
 });
 
-// حفظ دفعة يدوية بالسجل
 $('addLogBtn').addEventListener('click', () => {
   const o = {
     person: $('l_person').value.trim(),
@@ -462,7 +470,7 @@ $('addLogBtn').addEventListener('click', () => {
   else data.log.unshift(o);
   resetForm('l');
   save();
-  if(confirm('تم الحفظ ✅ بدك تشارك الوصل مع الشخص؟')) shareLog(0);
+  alert('تم الحفظ ✅ روح على السجل وكبس مشاركة');
 });
 
 $('changePassBtn').addEventListener('click', () => {
