@@ -169,15 +169,18 @@ input,select,textarea{width:100%;padding:11px;margin:5px 0;border-radius:10px;bo
     <div id="listClients"></div>
     <button class="btn" id="exportBtn" style="margin-top:12px">📥 تصدير CSV (Excel)</button>
     <button class="btn" style="background:#22c55e;margin-top:8px" id="backupBtn">💾 تحميل نسخة احتياطية</button>
+    <button class="btn" style="background:#25D366;margin-top:8px" id="copyBackupBtn">📋 نسخ النسخة كنص - بدون ملف</button>
+    <textarea id="backupText" readonly placeholder="هون رح يطلع نص النسخة، انسخو وابعته واتساب لنفسك" style="height:120px;display:none"></textarea>
+    <button class="btn" id="copyBackupTextBtn" style="background:#facc15;color:#000;margin-top:8px;display:none">📋 اضغط للنسخ</button>
   </div>
 
   <div id="tab-settings" class="box tab-content hidden">
     <h3>⚙️ إعدادات</h3>
     <input id="newPass" placeholder="كلمة سر جديدة">
     <button class="btn" id="changePassBtn">تغيير كلمة السر</button>
-    <p style="margin-top:14px">استرجاع نسخة احتياطية:</p>
-    <input type="file" id="restoreFile" accept=".json">
-    <button class="btn" id="restoreBtn" style="background:#3b82f6;color:#fff">استرجاع النسخة</button>
+    <p style="margin-top:14px">استرجاع نسخة احتياطية - بدون اختيار ملف:</p>
+    <textarea id="restoreText" placeholder="الصق هون النص اللي نسختو من التلفون القديم - كلو كامل"></textarea>
+    <button class="btn" id="restoreTextBtn" style="background:#3b82f6;color:#fff">استرجاع من النص المنسوخ ✅</button>
     <button class="btn" id="clearBtn" style="background:#ef4444;color:#fff;margin-top:12px">🗑️ مسح كل البيانات</button>
   </div>
 </div>
@@ -187,338 +190,82 @@ let raw = JSON.parse(localStorage.getItem('myAcc2') || '{"buy":[],"debt":[],"fre
 let data = { buy: raw.buy||[], debt: raw.debt||[], free: raw.free||[], exp: raw.exp||[], log: raw.log||[] };
 let pass = localStorage.getItem('myPass') || '1234';
 let editIndex = { buy: -1, debt: -1, free: -1, exp: -1, log: -1 };
-
 const $ = id => document.getElementById(id);
 const fmt = (n, c) => Number(n || 0).toLocaleString('en') + ' ' + (c === 'USD' ? '$' : 'ل.س');
 const todayStr = () => new Date().toISOString().slice(0, 10);
-
-function save() {
-  localStorage.setItem('myAcc2', JSON.stringify(data));
-  render();
-}
-
+function save() { localStorage.setItem('myAcc2', JSON.stringify(data)); render(); }
 function resetForm(prefix) {
-  if (prefix === 'b') {
-    ['b_item','b_person','b_buy','b_sell','b_note'].forEach(id => $(id).value = '');
-    $('b_date').value = todayStr();
-  }
-  if (prefix === 'd') {
-    ['d_person','d_amount','d_due','d_note'].forEach(id => $(id).value = '');
-    $('d_date').value = todayStr();
-    $('d_status').value = 'معلق';
-  }
-  if (prefix === 'f') {
-    ['f_client','f_work','f_amount','f_paid','f_note'].forEach(id => $(id).value = '');
-    $('f_date').value = todayStr();
-    $('f_status').value = 'قيد التنفيذ';
-  }
-  if (prefix === 'e') {
-    ['e_item','e_amount','e_note'].forEach(id => $(id).value = '');
-    $('e_date').value = todayStr();
-  }
-  if (prefix === 'l') {
-    ['l_person','l_amount','l_remain','l_phone','l_note'].forEach(id => $(id).value = '');
-    $('l_date').value = todayStr();
-  }
+  if (prefix === 'b') { ['b_item','b_person','b_buy','b_sell','b_note'].forEach(id => $(id).value = ''); $('b_date').value = todayStr(); }
+  if (prefix === 'd') { ['d_person','d_amount','d_due','d_note'].forEach(id => $(id).value = ''); $('d_date').value = todayStr(); $('d_status').value = 'معلق'; }
+  if (prefix === 'f') { ['f_client','f_work','f_amount','f_paid','f_note'].forEach(id => $(id).value = ''); $('f_date').value = todayStr(); $('f_status').value = 'قيد التنفيذ'; }
+  if (prefix === 'e') { ['e_item','e_amount','e_note'].forEach(id => $(id).value = ''); $('e_date').value = todayStr(); }
+  if (prefix === 'l') { ['l_person','l_amount','l_remain','l_phone','l_note'].forEach(id => $(id).value = ''); $('l_date').value = todayStr(); }
 }
-
 function receiptText(x){
-  let t = `🧾 وصل دفع / استلام\n`;
-  t += `----------------\n`;
-  t += `👤 الشخص: ${x.person}\n`;
-  t += `🔄 العملية: ${x.type}\n`;
-  t += `💰 المبلغ: ${fmt(x.amount, x.cur)}\n`;
+  let t = `🧾 وصل دفع / استلام\n----------------\n👤 الشخص: ${x.person}\n🔄 العملية: ${x.type}\n💰 المبلغ: ${fmt(x.amount, x.cur)}\n`;
   if(x.remain !== '' && x.remain != null && !isNaN(x.remain)) t += `📌 الباقي: ${fmt(x.remain, x.cur)}\n`;
-  t += `📅 التاريخ: ${x.date}\n`;
-  if(x.note) t += `📝 ملاحظة: ${x.note}\n`;
-  t += `----------------\n`;
-  t += `حساباتي - أحمد القواص`;
-  return t;
+  t += `📅 التاريخ: ${x.date}\n`; if(x.note) t += `📝 ملاحظة: ${x.note}\n`;
+  t += `----------------\nحساباتي - أحمد القواص`; return t;
 }
-
-// --- المشاركة المصلحة - بتشتغل بكل المتصفحات ---
 function showReceiptPopup(text, phone){
-  let old = document.getElementById('receiptPopup');
-  if(old) old.remove();
-  window._lastReceipt = text;
-  window._lastPhone = (phone||'').replace(/\D/g,'');
-  let div = document.createElement('div');
-  div.id = 'receiptPopup';
+  let old = document.getElementById('receiptPopup'); if(old) old.remove();
+  window._lastReceipt = text; window._lastPhone = (phone||'').replace(/\D/g,'');
+  let div = document.createElement('div'); div.id = 'receiptPopup';
   div.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.85);z-index:999;display:flex;align-items:center;justify-content:center;padding:15px';
-  div.innerHTML = `
-    <div style="background:#1e293b;width:100%;max-width:420px;border-radius:16px;padding:18px;text-align:center">
-      <h3 style="margin:0 0 10px">🧾 الوصل جاهز</h3>
-      <textarea id="receiptTextArea" readonly style="height:170px;text-align:right;direction:rtl;background:#0f172a">${text}</textarea>
-      <button onclick="copyReceiptText()" style="background:#facc15;color:#000;width:100%;font-size:16px">📋 نسخ الوصل</button>
-      <button onclick="openWhatsAppShare()" style="background:#25D366;color:#fff;width:100%;font-size:16px;margin-top:8px">📤 فتح واتساب</button>
-      <button onclick="document.getElementById('receiptPopup').remove()" style="background:#334155;color:#fff;width:100%;margin-top:8px">إغلاق</button>
-      <p style="font-size:12px;color:#94a3b8;margin-top:10px">إذا ما فتح الواتساب، اكبس نسخ وروح الصقو بالمحادثة يدوياً</p>
-    </div>`;
+  div.innerHTML = `<div style="background:#1e293b;width:100%;max-width:420px;border-radius:16px;padding:18px;text-align:center"><h3 style="margin:0 0 10px">🧾 الوصل جاهز</h3><textarea id="receiptTextArea" readonly style="height:170px;text-align:right;direction:rtl;background:#0f172a">${text}</textarea><button onclick="copyReceiptText()" style="background:#facc15;color:#000;width:100%;font-size:16px">📋 نسخ الوصل</button><button onclick="openWhatsAppShare()" style="background:#25D366;color:#fff;width:100%;font-size:16px;margin-top:8px">📤 فتح واتساب</button><button onclick="document.getElementById('receiptPopup').remove()" style="background:#334155;color:#fff;width:100%;margin-top:8px">إغلاق</button><p style="font-size:12px;color:#94a3b8;margin-top:10px">إذا ما فتح الواتساب، اكبس نسخ وروح الصقو بالمحادثة يدوياً</p></div>`;
   document.body.appendChild(div);
 }
-window.copyReceiptText = function(){
-  let ta = document.getElementById('receiptTextArea');
-  ta.select();
-  ta.setSelectionRange(0, 99999);
-  try{ document.execCommand('copy'); alert('تم النسخ ✅ روح الصقو بالمحادثة'); }
-  catch(e){ navigator.clipboard.writeText(window._lastReceipt).then(()=>alert('تم النسخ ✅')); }
-};
-window.openWhatsAppShare = function(){
-  let url = window._lastPhone ? 'https://wa.me/'+window._lastPhone+'?text='+encodeURIComponent(window._lastReceipt) : 'https://wa.me/?text='+encodeURIComponent(window._lastReceipt);
-  window.location.href = url;
-};
-window.shareLog = function(i){
-  const x = data.log[i];
-  showReceiptPopup(receiptText(x), x.phone);
-};
-window.copyLog = function(i){
-  showReceiptPopup(receiptText(data.log[i]), data.log[i].phone);
-};
-window.sharePersonLog = function(person){
-  const list = data.log.filter(x=>x.person===person);
-  let t = `🧾 كشف حساب - ${person}\n----------------\n`;
-  list.forEach(x=>{
-    t += `${x.date} | ${x.type} | ${fmt(x.amount, x.cur)}${x.note ? ' | '+x.note : ''}\n`;
-  });
-  t += `----------------\nإجمالي العمليات: ${list.length}`;
-  showReceiptPopup(t, '');
-};
-
-document.querySelectorAll('#tabs .tab').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('#tabs .tab').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
-    $('tab-' + btn.dataset.tab).classList.remove('hidden');
-  });
-});
-
-$('loginBtn').addEventListener('click', () => {
-  if ($('pass').value === pass) {
-    $('login').classList.add('hidden');
-    $('app').classList.remove('hidden');
-    $('b_date').value = $('d_date').value = $('f_date').value = $('e_date').value = $('l_date').value = todayStr();
-    render();
-  } else {
-    alert('كلمة السر غلط');
-  }
-});
-
-['curFilter', 'rate', 'searchBuy', 'searchLog'].forEach(id => {
-  $(id).addEventListener(id === 'searchBuy' || id === 'searchLog' ? 'input' : 'change', render);
-});
-
+window.copyReceiptText = function(){ let ta = document.getElementById('receiptTextArea'); ta.select(); ta.setSelectionRange(0, 99999); try{ document.execCommand('copy'); alert('تم النسخ ✅ روح الصقو بالمحادثة'); } catch(e){ navigator.clipboard.writeText(window._lastReceipt).then(()=>alert('تم النسخ ✅')); } };
+window.openWhatsAppShare = function(){ let url = window._lastPhone ? 'https://wa.me/'+window._lastPhone+'?text='+encodeURIComponent(window._lastReceipt) : 'https://wa.me/?text='+encodeURIComponent(window._lastReceipt); window.location.href = url; };
+window.shareLog = function(i){ showReceiptPopup(receiptText(data.log[i]), data.log[i].phone); };
+window.copyLog = function(i){ showReceiptPopup(receiptText(data.log[i]), data.log[i].phone); };
+window.sharePersonLog = function(person){ const list = data.log.filter(x=>x.person===person); let t = `🧾 كشف حساب - ${person}\n----------------\n`; list.forEach(x=>{ t += `${x.date} | ${x.type} | ${fmt(x.amount, x.cur)}${x.note ? ' | '+x.note : ''}\n`; }); t += `----------------\nإجمالي العمليات: ${list.length}`; showReceiptPopup(t, ''); };
+document.querySelectorAll('#tabs .tab').forEach(btn => { btn.addEventListener('click', () => { document.querySelectorAll('#tabs .tab').forEach(b => b.classList.remove('active')); btn.classList.add('active'); document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden')); $('tab-' + btn.dataset.tab).classList.remove('hidden'); }); });
+$('loginBtn').addEventListener('click', () => { if ($('pass').value === pass) { $('login').classList.add('hidden'); $('app').classList.remove('hidden'); $('b_date').value = $('d_date').value = $('f_date').value = $('e_date').value = $('l_date').value = todayStr(); render(); } else { alert('كلمة السر غلط'); } });
+['curFilter', 'rate', 'searchBuy', 'searchLog'].forEach(id => { $(id).addEventListener(id === 'searchBuy' || id === 'searchLog' ? 'input' : 'change', render); });
 function fillForm(prefix, obj) {
-  if (prefix === 'b') {
-    $('b_item').value = obj.item; $('b_person').value = obj.person; $('b_type').value = obj.type;
-    $('b_cur').value = obj.cur; $('b_buy').value = obj.buy; $('b_sell').value = obj.sell;
-    $('b_date').value = obj.date; $('b_note').value = obj.note || '';
-  }
-  if (prefix === 'd') {
-    $('d_person').value = obj.person; $('d_dir').value = obj.dir; $('d_cur').value = obj.cur;
-    $('d_amount').value = obj.amount; $('d_date').value = obj.date; $('d_due').value = obj.due || '';
-    $('d_status').value = obj.status; $('d_note').value = obj.note || '';
-  }
-  if (prefix === 'f') {
-    $('f_client').value = obj.client; $('f_work').value = obj.work; $('f_amount').value = obj.amount;
-    $('f_paid').value = obj.paid; $('f_cur').value = obj.cur; $('f_status').value = obj.status;
-    $('f_date').value = obj.date; $('f_note').value = obj.note || '';
-  }
-  if (prefix === 'e') {
-    $('e_item').value = obj.item; $('e_amount').value = obj.amount; $('e_cur').value = obj.cur;
-    $('e_date').value = obj.date; $('e_note').value = obj.note || '';
-  }
-  if (prefix === 'l') {
-    $('l_person').value = obj.person; $('l_type').value = obj.type; $('l_cur').value = obj.cur;
-    $('l_amount').value = obj.amount; $('l_remain').value = obj.remain ?? ''; $('l_date').value = obj.date;
-    $('l_phone').value = obj.phone || ''; $('l_note').value = obj.note || '';
-  }
+  if (prefix === 'b') { $('b_item').value = obj.item; $('b_person').value = obj.person; $('b_type').value = obj.type; $('b_cur').value = obj.cur; $('b_buy').value = obj.buy; $('b_sell').value = obj.sell; $('b_date').value = obj.date; $('b_note').value = obj.note || ''; }
+  if (prefix === 'd') { $('d_person').value = obj.person; $('d_dir').value = obj.dir; $('d_cur').value = obj.cur; $('d_amount').value = obj.amount; $('d_date').value = obj.date; $('d_due').value = obj.due || ''; $('d_status').value = obj.status; $('d_note').value = obj.note || ''; }
+  if (prefix === 'f') { $('f_client').value = obj.client; $('f_work').value = obj.work; $('f_amount').value = obj.amount; $('f_paid').value = obj.paid; $('f_cur').value = obj.cur; $('f_status').value = obj.status; $('f_date').value = obj.date; $('f_note').value = obj.note || ''; }
+  if (prefix === 'e') { $('e_item').value = obj.item; $('e_amount').value = obj.amount; $('e_cur').value = obj.cur; $('e_date').value = obj.date; $('e_note').value = obj.note || ''; }
+  if (prefix === 'l') { $('l_person').value = obj.person; $('l_type').value = obj.type; $('l_cur').value = obj.cur; $('l_amount').value = obj.amount; $('l_remain').value = obj.remain ?? ''; $('l_date').value = obj.date; $('l_phone').value = obj.phone || ''; $('l_note').value = obj.note || ''; }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+window.editItem = function(arr, i) { editIndex[arr] = i; const map = { buy: 'b', debt: 'd', free: 'f', exp: 'e', log: 'l' }; fillForm(map[arr], data[arr][i]); alert('عدّل الحقول واضغط حفظ لتحديث السطر'); };
+window.del = function(arr, i) { if (confirm('هل أنت متأكد من الحذف؟')) { if (editIndex[arr] === i) editIndex[arr] = -1; data[arr].splice(i, 1); save(); } };
+window.payDebt = function(i) { const d = data.debt[i]; const rem = d.amount - (d.paid || 0); const v = prompt(`المتبقي: ${fmt(rem, d.cur)}\nأدخل مبلغ الدفعة:`); if (!v || isNaN(v) || Number(v) <= 0) return; d.paid = (d.paid || 0) + Number(v); if (d.paid >= d.amount) { d.status = 'مدفوع'; alert('تم سداد الدين بالكامل ✅'); } else { alert('تم تسجيل الدفعة - المتبقي: ' + fmt(d.amount - d.paid, d.cur)); } data.log.unshift({ person: d.person, type: d.dir === 'in' ? 'استلمت منه' : 'دفعت له', cur: d.cur, amount: Number(v), remain: Math.max(0, d.amount - d.paid), date: todayStr(), phone: '', note: 'دفعة دين - ' + (d.note || '') }); save(); };
+$('addBuyBtn').addEventListener('click', () => { const o = { item: $('b_item').value.trim(), person: $('b_person').value.trim(), type: $('b_type').value, cur: $('b_cur').value, buy: +$('b_buy').value || 0, sell: +$('b_sell').value || 0, date: $('b_date').value || todayStr(), note: $('b_note').value.trim() }; if (!o.item) return alert('اكتب اسم الغرض'); if (editIndex.buy >= 0) { data.buy[editIndex.buy] = o; editIndex.buy = -1; } else data.buy.unshift(o); resetForm('b'); save(); });
+$('addDebtBtn').addEventListener('click', () => { const o = { person: $('d_person').value.trim(), dir: $('d_dir').value, cur: $('d_cur').value, amount: +$('d_amount').value || 0, paid: 0, date: $('d_date').value || todayStr(), due: $('d_due').value, status: $('d_status').value, note: $('d_note').value.trim() }; if (!o.person) return alert('اكتب اسم الشخص'); if (editIndex.debt >= 0) { o.paid = data.debt[editIndex.debt].paid || 0; if (o.status === 'مدفوع' && o.paid < o.amount) o.paid = o.amount; data.debt[editIndex.debt] = o; editIndex.debt = -1; } else { if (o.status === 'مدفوع') o.paid = o.amount; data.debt.unshift(o); } resetForm('d'); save(); });
+$('addFreeBtn').addEventListener('click', () => { const o = { client: $('f_client').value.trim(), work: $('f_work').value.trim(), amount: +$('f_amount').value || 0, paid: +$('f_paid').value || 0, cur: $('f_cur').value, status: $('f_status').value, date: $('f_date').value || todayStr(), note: $('f_note').value.trim() }; if (!o.client) return alert('اكتب اسم الزبون'); if (editIndex.free >= 0) { data.free[editIndex.free] = o; editIndex.free = -1; } else data.free.unshift(o); resetForm('f'); save(); });
+$('addExpBtn').addEventListener('click', () => { const o = { item: $('e_item').value.trim(), amount: +$('e_amount').value || 0, cur: $('e_cur').value, date: $('e_date').value || todayStr(), note: $('e_note').value.trim() }; if (!o.item) return alert('اكتب شو صرفت'); if (editIndex.exp >= 0) { data.exp[editIndex.exp] = o; editIndex.exp = -1; } else data.exp.unshift(o); resetForm('e'); save(); });
+$('addLogBtn').addEventListener('click', () => { const o = { person: $('l_person').value.trim(), type: $('l_type').value, cur: $('l_cur').value, amount: +$('l_amount').value || 0, remain: $('l_remain').value === '' ? '' : +$('l_remain').value, date: $('l_date').value || todayStr(), phone: $('l_phone').value.trim(), note: $('l_note').value.trim() }; if (!o.person) return alert('اكتب اسم الشخص'); if (!o.amount) return alert('اكتب مبلغ الدفعة'); if (editIndex.log >= 0) { data.log[editIndex.log] = o; editIndex.log = -1; } else data.log.unshift(o); resetForm('l'); save(); alert('تم الحفظ ✅ روح على السجل وكبس مشاركة'); });
+$('changePassBtn').addEventListener('click', () => { const np = $('newPass').value.trim(); if (!np) return alert('اكتب كلمة سر جديدة'); pass = np; localStorage.setItem('myPass', pass); $('newPass').value = ''; alert('تم تغيير كلمة السر ✅'); });
+$('clearBtn').addEventListener('click', () => { if (confirm('متأكد تمسح كل البيانات؟ لا يمكن التراجع!')) { data = { buy: [], debt: [], free: [], exp: [], log: [] }; save(); } });
+$('backupBtn').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); a.download = 'نسخة-حساباتي-' + todayStr() + '.json'; a.click(); });
 
-window.editItem = function(arr, i) {
-  editIndex[arr] = i;
-  const map = { buy: 'b', debt: 'd', free: 'f', exp: 'e', log: 'l' };
-  fillForm(map[arr], data[arr][i]);
-  alert('عدّل الحقول واضغط حفظ لتحديث السطر');
-};
-
-window.del = function(arr, i) {
-  if (confirm('هل أنت متأكد من الحذف؟')) {
-    if (editIndex[arr] === i) editIndex[arr] = -1;
-    data[arr].splice(i, 1);
-    save();
-  }
-};
-
-window.payDebt = function(i) {
-  const d = data.debt[i];
-  const rem = d.amount - (d.paid || 0);
-  const v = prompt(`المتبقي: ${fmt(rem, d.cur)}\nأدخل مبلغ الدفعة:`);
-  if (!v || isNaN(v) || Number(v) <= 0) return;
-  d.paid = (d.paid || 0) + Number(v);
-  if (d.paid >= d.amount) {
-    d.status = 'مدفوع';
-    alert('تم سداد الدين بالكامل ✅');
-  } else {
-    alert('تم تسجيل الدفعة - المتبقي: ' + fmt(d.amount - d.paid, d.cur));
-  }
-  data.log.unshift({
-    person: d.person,
-    type: d.dir === 'in' ? 'استلمت منه' : 'دفعت له',
-    cur: d.cur,
-    amount: Number(v),
-    remain: Math.max(0, d.amount - d.paid),
-    date: todayStr(),
-    phone: '',
-    note: 'دفعة دين - ' + (d.note || '')
-  });
-  save();
-};
-
-$('addBuyBtn').addEventListener('click', () => {
-  const o = {
-    item: $('b_item').value.trim(),
-    person: $('b_person').value.trim(),
-    type: $('b_type').value,
-    cur: $('b_cur').value,
-    buy: +$('b_buy').value || 0,
-    sell: +$('b_sell').value || 0,
-    date: $('b_date').value || todayStr(),
-    note: $('b_note').value.trim()
-  };
-  if (!o.item) return alert('اكتب اسم الغرض');
-  if (editIndex.buy >= 0) { data.buy[editIndex.buy] = o; editIndex.buy = -1; }
-  else data.buy.unshift(o);
-  resetForm('b');
-  save();
+// --- جديد: نسخ بدون ملف ---
+$('copyBackupBtn').addEventListener('click', () => {
+  const txt = JSON.stringify(data);
+  $('backupText').value = txt;
+  $('backupText').style.display = 'block';
+  $('copyBackupTextBtn').style.display = 'block';
+  $('backupText').select();
+  try { document.execCommand('copy'); alert('تم النسخ ✅ النص طلع تحت، حددو كلو وانسخو وابعته واتساب لنفسك'); }
+  catch(e){ navigator.clipboard.writeText(txt).then(()=>alert('تم النسخ ✅ روح الصقو بواتساب')); }
 });
-
-$('addDebtBtn').addEventListener('click', () => {
-  const o = {
-    person: $('d_person').value.trim(),
-    dir: $('d_dir').value,
-    cur: $('d_cur').value,
-    amount: +$('d_amount').value || 0,
-    paid: 0,
-    date: $('d_date').value || todayStr(),
-    due: $('d_due').value,
-    status: $('d_status').value,
-    note: $('d_note').value.trim()
-  };
-  if (!o.person) return alert('اكتب اسم الشخص');
-  if (editIndex.debt >= 0) {
-    o.paid = data.debt[editIndex.debt].paid || 0;
-    if (o.status === 'مدفوع' && o.paid < o.amount) o.paid = o.amount;
-    data.debt[editIndex.debt] = o;
-    editIndex.debt = -1;
-  } else {
-    if (o.status === 'مدفوع') o.paid = o.amount;
-    data.debt.unshift(o);
-  }
-  resetForm('d');
-  save();
+$('copyBackupTextBtn').addEventListener('click', () => {
+  $('backupText').select(); $('backupText').setSelectionRange(0, 999999);
+  try{ document.execCommand('copy'); alert('تم النسخ ✅'); } catch(e){ navigator.clipboard.writeText($('backupText').value).then(()=>alert('تم النسخ ✅')); }
 });
-
-$('addFreeBtn').addEventListener('click', () => {
-  const o = {
-    client: $('f_client').value.trim(),
-    work: $('f_work').value.trim(),
-    amount: +$('f_amount').value || 0,
-    paid: +$('f_paid').value || 0,
-    cur: $('f_cur').value,
-    status: $('f_status').value,
-    date: $('f_date').value || todayStr(),
-    note: $('f_note').value.trim()
-  };
-  if (!o.client) return alert('اكتب اسم الزبون');
-  if (editIndex.free >= 0) { data.free[editIndex.free] = o; editIndex.free = -1; }
-  else data.free.unshift(o);
-  resetForm('f');
-  save();
+$('restoreTextBtn').addEventListener('click', () => {
+  const txt = $('restoreText').value.trim();
+  if(!txt) return alert('الصق النص أولاً');
+  try {
+    const parsed = JSON.parse(txt);
+    data = { buy: Array.isArray(parsed.buy) ? parsed.buy : [], debt: Array.isArray(parsed.debt) ? parsed.debt : [], free: Array.isArray(parsed.free) ? parsed.free : [], exp: Array.isArray(parsed.exp) ? parsed.exp : [], log: Array.isArray(parsed.log) ? parsed.log : [] };
+    save(); alert('تم استرجاع النسخة ✅');
+  } catch { alert('النص مو كامل أو مو صحيح، انسخو كلو من جديد من التلفون القديم'); }
 });
-
-$('addExpBtn').addEventListener('click', () => {
-  const o = {
-    item: $('e_item').value.trim(),
-    amount: +$('e_amount').value || 0,
-    cur: $('e_cur').value,
-    date: $('e_date').value || todayStr(),
-    note: $('e_note').value.trim()
-  };
-  if (!o.item) return alert('اكتب شو صرفت');
-  if (editIndex.exp >= 0) { data.exp[editIndex.exp] = o; editIndex.exp = -1; }
-  else data.exp.unshift(o);
-  resetForm('e');
-  save();
-});
-
-$('addLogBtn').addEventListener('click', () => {
-  const o = {
-    person: $('l_person').value.trim(),
-    type: $('l_type').value,
-    cur: $('l_cur').value,
-    amount: +$('l_amount').value || 0,
-    remain: $('l_remain').value === '' ? '' : +$('l_remain').value,
-    date: $('l_date').value || todayStr(),
-    phone: $('l_phone').value.trim(),
-    note: $('l_note').value.trim()
-  };
-  if (!o.person) return alert('اكتب اسم الشخص');
-  if (!o.amount) return alert('اكتب مبلغ الدفعة');
-  if (editIndex.log >= 0) { data.log[editIndex.log] = o; editIndex.log = -1; }
-  else data.log.unshift(o);
-  resetForm('l');
-  save();
-  alert('تم الحفظ ✅ روح على السجل وكبس مشاركة');
-});
-
-$('changePassBtn').addEventListener('click', () => {
-  const np = $('newPass').value.trim();
-  if (!np) return alert('اكتب كلمة سر جديدة');
-  pass = np;
-  localStorage.setItem('myPass', pass);
-  $('newPass').value = '';
-  alert('تم تغيير كلمة السر ✅');
-});
-
-$('clearBtn').addEventListener('click', () => {
-  if (confirm('متأكد تمسح كل البيانات؟ لا يمكن التراجع!')) {
-    data = { buy: [], debt: [], free: [], exp: [], log: [] };
-    save();
-  }
-});
-
-$('backupBtn').addEventListener('click', () => {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
-  a.download = 'نسخة-حساباتي-' + todayStr() + '.json';
-  a.click();
-});
-
-$('restoreBtn').addEventListener('click', () => {
-  const f = $('restoreFile').files[0];
-  if (!f) return alert('اختر ملف النسخة أولاً');
-  const r = new FileReader();
-  r.onload = () => {
-    try {
-      const parsed = JSON.parse(r.result);
-      data = {
-        buy: Array.isArray(parsed.buy) ? parsed.buy : [],
-        debt: Array.isArray(parsed.debt) ? parsed.debt : [],
-        free: Array.isArray(parsed.free) ? parsed.free : [],
-        exp: Array.isArray(parsed.exp) ? parsed.exp : [],
-        log: Array.isArray(parsed.log) ? parsed.log : []
-      };
-      save();
-      alert('تم استرجاع النسخة ✅');
-    } catch {
-      alert('الملف غير صالح');
-    }
-  };
-  r.readAsText(f);
-});
-
 $('exportBtn').addEventListener('click', () => {
   let csv = 'النوع,الاسم,المبلغ,العملة,التاريخ,الحالة\n';
   data.buy.forEach(x => csv += `${x.type},"${x.item}",${x.sell || x.buy},${x.cur},${x.date},\n`);
@@ -526,116 +273,34 @@ $('exportBtn').addEventListener('click', () => {
   data.free.forEach(x => csv += `عمل حر,"${x.client}",${x.amount},${x.cur},${x.date},${x.status}\n`);
   data.exp.forEach(x => csv += `مصروف,"${x.item}",${x.amount},${x.cur},${x.date},\n`);
   data.log.forEach(x => csv += `${x.type},"${x.person}",${x.amount},${x.cur},${x.date},${x.note||''}\n`);
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' }));
-  a.download = 'hasabati-' + todayStr() + '.csv';
-  a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' })); a.download = 'hasabati-' + todayStr() + '.csv'; a.click();
 });
-
 function render() {
-  const f = $('curFilter').value;
-  const rate = Math.max(1, Number($('rate').value || 15000));
-
-  const toSelected = (val, cur) => {
-    if (f === cur) return val;
-    if (f === 'USD') return cur === 'SYP' ? val / rate : val;
-    if (f === 'SYP') return cur === 'USD' ? val * rate : val;
-    return cur === 'USD' ? val : val / rate;
-  };
-
+  const f = $('curFilter').value; const rate = Math.max(1, Number($('rate').value || 15000));
+  const toSelected = (val, cur) => { if (f === cur) return val; if (f === 'USD') return cur === 'SYP' ? val / rate : val; if (f === 'SYP') return cur === 'USD' ? val * rate : val; return cur === 'USD' ? val : val / rate; };
   const unitLabel = f === 'SYP' ? 'ل.س' : '$';
   const fmtCard = n => Number(n).toLocaleString('en', { maximumFractionDigits: f === 'SYP' ? 0 : 2 }) + ' ' + unitLabel;
-
   let pSYP = 0, pUSD = 0;
-  data.buy.forEach(x => {
-    if (x.type === 'بيع' && x.buy > 0 && x.sell > 0) {
-      const p = x.sell - x.buy;
-      if (x.cur === 'SYP') pSYP += p;
-      else pUSD += p;
-    }
-  });
-
+  data.buy.forEach(x => { if (x.type === 'بيع' && x.buy > 0 && x.sell > 0) { const p = x.sell - x.buy; if (x.cur === 'SYP') pSYP += p; else pUSD += p; } });
   let sales = 0, expTotal = 0, debtIn = 0, debtOut = 0, freePend = 0, cap = 0;
-
-  data.buy.forEach(x => {
-    if (x.type === 'بيع') sales += toSelected(x.sell, x.cur);
-    if (x.type === 'شراء') cap += toSelected(x.buy, x.cur);
-  });
-
-  data.exp.forEach(x => {
-    expTotal += toSelected(x.amount, x.cur);
-  });
-
-  data.debt.forEach(x => {
-    const remain = x.amount - (x.paid || 0);
-    if (x.status === 'مدفوع' || remain <= 0) return;
-    const val = toSelected(remain, x.cur);
-    if (x.dir === 'in') debtIn += val;
-    else debtOut += val;
-  });
-
-  data.free.forEach(x => {
-    freePend += toSelected(Math.max(0, x.amount - x.paid), x.cur);
-  });
-
-  $('pSYP').textContent = fmt(pSYP, 'SYP');
-  $('pUSD').textContent = fmt(pUSD, 'USD');
-  $('tSales').textContent = fmtCard(sales);
-  $('tExp').textContent = fmtCard(expTotal);
-  $('tDebtIn').textContent = fmtCard(debtIn);
-  $('tDebtOut').textContent = fmtCard(debtOut);
-  $('tFree').textContent = fmtCard(freePend);
-  $('tCap').textContent = fmtCard(cap);
-
-  const today = todayStr();
-  const dues = data.debt.filter(x => x.due === today && x.status !== 'مدفوع');
-  $('dueAlert').innerHTML = dues.length
-    ? `<div class="alert">⏰ تنبيه استحقاق اليوم: ${dues.map(x => `${x.person} (${fmt(x.amount - (x.paid || 0), x.cur)})`).join(' | ')}</div>`
-    : '';
-
+  data.buy.forEach(x => { if (x.type === 'بيع') sales += toSelected(x.sell, x.cur); if (x.type === 'شراء') cap += toSelected(x.buy, x.cur); });
+  data.exp.forEach(x => { expTotal += toSelected(x.amount, x.cur); });
+  data.debt.forEach(x => { const remain = x.amount - (x.paid || 0); if (x.status === 'مدفوع' || remain <= 0) return; const val = toSelected(remain, x.cur); if (x.dir === 'in') debtIn += val; else debtOut += val; });
+  data.free.forEach(x => { freePend += toSelected(Math.max(0, x.amount - x.paid), x.cur); });
+  $('pSYP').textContent = fmt(pSYP, 'SYP'); $('pUSD').textContent = fmt(pUSD, 'USD');
+  $('tSales').textContent = fmtCard(sales); $('tExp').textContent = fmtCard(expTotal); $('tDebtIn').textContent = fmtCard(debtIn); $('tDebtOut').textContent = fmtCard(debtOut); $('tFree').textContent = fmtCard(freePend); $('tCap').textContent = fmtCard(cap);
+  const today = todayStr(); const dues = data.debt.filter(x => x.due === today && x.status !== 'مدفوع');
+  $('dueAlert').innerHTML = dues.length ? `<div class="alert">⏰ تنبيه استحقاق اليوم: ${dues.map(x => `${x.person} (${fmt(x.amount - (x.paid || 0), x.cur)})`).join(' | ')}</div>` : '';
   const q = ($('searchBuy').value || '').toLowerCase();
-  $('listBuy').innerHTML = '<h4>سجل الشراء / البيع</h4>' + (data.buy
-    .map((x, i) => ({ x, i }))
-    .filter(({ x }) => x.item.toLowerCase().includes(q) || x.person.toLowerCase().includes(q))
-    .map(({ x, i }) => {
-      const profitText = (x.type === 'بيع' && x.buy > 0) ? ` | <b>ربح ${fmt(x.sell - x.buy, x.cur)}</b>` : '';
-      return `<div class="item"><b>${x.item}</b> - ${x.person || 'غير محدد'} - ${x.type} | شراء ${fmt(x.buy, x.cur)} | بيع ${fmt(x.sell, x.cur)}${profitText} | ${x.date}<br><span class="small">${x.note || ''}</span><br><button class="edit" onclick="editItem('buy',${i})">تعديل</button> <button class="del" onclick="del('buy',${i})">حذف</button></div>`;
-    }).join('') || '<p class="small">لا يوجد</p>');
-
-  $('listDebt').innerHTML = '<h4>سجل الدين</h4>' + (data.debt.map((x, i) => {
-    const rem = Math.max(0, x.amount - (x.paid || 0));
-    return `<div class="item"><b>${x.person}</b> - ${x.dir === 'in' ? 'إلي عندو' : 'عليّ'} | كامل ${fmt(x.amount, x.cur)} | مدفوع ${fmt(x.paid || 0, x.cur)} | <b>باقي ${fmt(rem, x.cur)}</b> | ${x.status} | استحقاق ${x.due || '-'}<br><span class="small">${x.note || ''}</span><br><button class="pay" onclick="payDebt(${i})">💰 دفع دفعة</button> <button class="edit" onclick="editItem('debt',${i})">تعديل</button> <button class="del" onclick="del('debt',${i})">حذف</button></div>`;
-  }).join('') || '<p class="small">لا يوجد</p>');
-
-  $('listFree').innerHTML = '<h4>سجل العمل الحر</h4>' + (data.free.map((x, i) => `
-    <div class="item"><b>${x.client}</b> - ${x.work} | كامل ${fmt(x.amount, x.cur)} | مدفوع ${fmt(x.paid, x.cur)} | <b>باقي ${fmt(x.amount - x.paid, x.cur)}</b> | ${x.status} | ${x.date}<br><span class="small">${x.note || ''}</span><br><button class="edit" onclick="editItem('free',${i})">تعديل</button> <button class="del" onclick="del('free',${i})">حذف</button></div>
-  `).join('') || '<p class="small">لا يوجد</p>');
-
-  $('listExp').innerHTML = '<h4>سجل المصاريف</h4>' + (data.exp.map((x, i) => `
-    <div class="item"><b>${x.item}</b> - ${fmt(x.amount, x.cur)} | ${x.date}<br><span class="small">${x.note || ''}</span><br><button class="edit" onclick="editItem('exp',${i})">تعديل</button> <button class="del" onclick="del('exp',${i})">حذف</button></div>
-  `).join('') || '<p class="small">لا يوجد</p>');
-
+  $('listBuy').innerHTML = '<h4>سجل الشراء / البيع</h4>' + (data.buy.map((x, i) => ({ x, i })).filter(({ x }) => x.item.toLowerCase().includes(q) || x.person.toLowerCase().includes(q)).map(({ x, i }) => { const profitText = (x.type === 'بيع' && x.buy > 0) ? ` | <b>ربح ${fmt(x.sell - x.buy, x.cur)}</b>` : ''; return `<div class="item"><b>${x.item}</b> - ${x.person || 'غير محدد'} - ${x.type} | شراء ${fmt(x.buy, x.cur)} | بيع ${fmt(x.sell, x.cur)}${profitText} | ${x.date}<br><span class="small">${x.note || ''}</span><br><button class="edit" onclick="editItem('buy',${i})">تعديل</button> <button class="del" onclick="del('buy',${i})">حذف</button></div>`; }).join('') || '<p class="small">لا يوجد</p>');
+  $('listDebt').innerHTML = '<h4>سجل الدين</h4>' + (data.debt.map((x, i) => { const rem = Math.max(0, x.amount - (x.paid || 0)); return `<div class="item"><b>${x.person}</b> - ${x.dir === 'in' ? 'إلي عندو' : 'عليّ'} | كامل ${fmt(x.amount, x.cur)} | مدفوع ${fmt(x.paid || 0, x.cur)} | <b>باقي ${fmt(rem, x.cur)}</b> | ${x.status} | استحقاق ${x.due || '-'}<br><span class="small">${x.note || ''}</span><br><button class="pay" onclick="payDebt(${i})">💰 دفع دفعة</button> <button class="edit" onclick="editItem('debt',${i})">تعديل</button> <button class="del" onclick="del('debt',${i})">حذف</button></div>`; }).join('') || '<p class="small">لا يوجد</p>');
+  $('listFree').innerHTML = '<h4>سجل العمل الحر</h4>' + (data.free.map((x, i) => `<div class="item"><b>${x.client}</b> - ${x.work} | كامل ${fmt(x.amount, x.cur)} | مدفوع ${fmt(x.paid, x.cur)} | <b>باقي ${fmt(x.amount - x.paid, x.cur)}</b> | ${x.status} | ${x.date}<br><span class="small">${x.note || ''}</span><br><button class="edit" onclick="editItem('free',${i})">تعديل</button> <button class="del" onclick="del('free',${i})">حذف</button></div>`).join('') || '<p class="small">لا يوجد</p>');
+  $('listExp').innerHTML = '<h4>سجل المصاريف</h4>' + (data.exp.map((x, i) => `<div class="item"><b>${x.item}</b> - ${fmt(x.amount, x.cur)} | ${x.date}<br><span class="small">${x.note || ''}</span><br><button class="edit" onclick="editItem('exp',${i})">تعديل</button> <button class="del" onclick="del('exp',${i})">حذف</button></div>`).join('') || '<p class="small">لا يوجد</p>');
   const ql = ($('searchLog').value || '').toLowerCase();
-  $('listLog').innerHTML = '<h4>كل الدفعات</h4>' + (data.log
-    .map((x, i) => ({x, i}))
-    .filter(({x}) => x.person.toLowerCase().includes(ql))
-    .map(({x, i}) => `
-    <div class="item"><div class="receipt">🧾 <b>${x.person}</b> - ${x.type} - <b>${fmt(x.amount, x.cur)}</b><br>
-    ${x.remain !== '' && x.remain != null ? `📌 الباقي: ${fmt(x.remain, x.cur)}<br>` : ''}
-    📅 ${x.date} ${x.note ? `<br><span class="small">${x.note}</span>` : ''}</div>
-    <button class="share" onclick="shareLog(${i})">📤 مشاركة واتساب</button>
-    <button class="copy" onclick="copyLog(${i})">📋 نسخ الوصل</button>
-    <button class="edit" onclick="editItem('log',${i})">تعديل</button>
-    <button class="del" onclick="del('log',${i})">حذف</button></div>
-  `).join('') || '<p class="small">لا يوجد دفعات بعد</p>');
-
+  $('listLog').innerHTML = '<h4>كل الدفعات</h4>' + (data.log.map((x, i) => ({x, i})).filter(({x}) => x.person.toLowerCase().includes(ql)).map(({x, i}) => `<div class="item"><div class="receipt">🧾 <b>${x.person}</b> - ${x.type} - <b>${fmt(x.amount, x.cur)}</b><br>${x.remain !== '' && x.remain != null ? `📌 الباقي: ${fmt(x.remain, x.cur)}<br>` : ''}📅 ${x.date} ${x.note ? `<br><span class="small">${x.note}</span>` : ''}</div><button class="share" onclick="shareLog(${i})">📤 مشاركة واتساب</button><button class="copy" onclick="copyLog(${i})">📋 نسخ الوصل</button><button class="edit" onclick="editItem('log',${i})">تعديل</button><button class="del" onclick="del('log',${i})">حذف</button></div>`).join('') || '<p class="small">لا يوجد دفعات بعد</p>');
   const clients = {};
-  [...data.buy.map(x => x.person), ...data.debt.map(x => x.person), ...data.free.map(x => x.client), ...data.log.map(x => x.person)]
-    .forEach(n => { if (n) clients[n] = (clients[n] || 0) + 1; });
-
-  $('listClients').innerHTML = Object.keys(clients).map(n => `
-    <div style="padding:8px;border-bottom:1px solid #334155">👤 <b>${n}</b> - ${clients[n]} عملية <button class="share" style="float:left" onclick="sharePersonLog('${n.replace(/'/g,"\\'")}')">📤 كشف حسابو</button></div>
-  `).join('') || '<p class="small">لا يوجد زبائن بعد</p>';
+  [...data.buy.map(x => x.person), ...data.debt.map(x => x.person), ...data.free.map(x => x.client), ...data.log.map(x => x.person)].forEach(n => { if (n) clients[n] = (clients[n] || 0) + 1; });
+  $('listClients').innerHTML = Object.keys(clients).map(n => `<div style="padding:8px;border-bottom:1px solid #334155">👤 <b>${n}</b> - ${clients[n]} عملية <button class="share" style="float:left" onclick="sharePersonLog('${n.replace(/'/g,"\\'")}')">📤 كشف حسابو</button></div>`).join('') || '<p class="small">لا يوجد زبائن بعد</p>';
 }
 </script>
 </body>
