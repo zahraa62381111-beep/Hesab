@@ -42,6 +42,8 @@ input,select,textarea{width:100%;padding:11px;margin:5px 0;border-radius:10px;bo
 
 <div id="app" class="hidden">
   <h1>💰 حساباتي</h1>
+  <button class="btn" id="copyAllBtn" style="background:#25D366;color:#fff;margin-bottom:10px">📋 نسخ كامل معلومات الموقع</button>
+  <textarea id="allInfoText" readonly style="height:140px;display:none" placeholder="هون رح يطلع كامل معلومات الموقع"></textarea>
   <div id="dueAlert"></div>
   <div class="flex">
     <select id="curFilter">
@@ -181,6 +183,7 @@ input,select,textarea{width:100%;padding:11px;margin:5px 0;border-radius:10px;bo
     <p style="margin-top:14px">استرجاع نسخة احتياطية - بدون اختيار ملف:</p>
     <textarea id="restoreText" placeholder="الصق هون النص اللي نسختو من التلفون القديم - كلو كامل"></textarea>
     <button class="btn" id="restoreTextBtn" style="background:#3b82f6;color:#fff">استرجاع من النص المنسوخ ✅</button>
+    <p class="small" style="margin-top:8px">إذا كنت ناسخ من زر (نسخ كامل معلومات الموقع) الصق كل النص، البرنامج رح يلاقي كلمة BACKUP لحالو ويرجعها.</p>
     <button class="btn" id="clearBtn" style="background:#ef4444;color:#fff;margin-top:12px">🗑️ مسح كل البيانات</button>
   </div>
 </div>
@@ -242,29 +245,44 @@ $('addLogBtn').addEventListener('click', () => { const o = { person: $('l_person
 $('changePassBtn').addEventListener('click', () => { const np = $('newPass').value.trim(); if (!np) return alert('اكتب كلمة سر جديدة'); pass = np; localStorage.setItem('myPass', pass); $('newPass').value = ''; alert('تم تغيير كلمة السر ✅'); });
 $('clearBtn').addEventListener('click', () => { if (confirm('متأكد تمسح كل البيانات؟ لا يمكن التراجع!')) { data = { buy: [], debt: [], free: [], exp: [], log: [] }; save(); } });
 $('backupBtn').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); a.download = 'نسخة-حساباتي-' + todayStr() + '.json'; a.click(); });
-
-// --- جديد: نسخ بدون ملف ---
 $('copyBackupBtn').addEventListener('click', () => {
   const txt = JSON.stringify(data);
-  $('backupText').value = txt;
-  $('backupText').style.display = 'block';
-  $('copyBackupTextBtn').style.display = 'block';
-  $('backupText').select();
+  $('backupText').value = txt; $('backupText').style.display = 'block'; $('copyBackupTextBtn').style.display = 'block'; $('backupText').select();
   try { document.execCommand('copy'); alert('تم النسخ ✅ النص طلع تحت، حددو كلو وانسخو وابعته واتساب لنفسك'); }
   catch(e){ navigator.clipboard.writeText(txt).then(()=>alert('تم النسخ ✅ روح الصقو بواتساب')); }
 });
-$('copyBackupTextBtn').addEventListener('click', () => {
-  $('backupText').select(); $('backupText').setSelectionRange(0, 999999);
-  try{ document.execCommand('copy'); alert('تم النسخ ✅'); } catch(e){ navigator.clipboard.writeText($('backupText').value).then(()=>alert('تم النسخ ✅')); }
-});
+$('copyBackupTextBtn').addEventListener('click', () => { $('backupText').select(); $('backupText').setSelectionRange(0, 999999); try{ document.execCommand('copy'); alert('تم النسخ ✅'); } catch(e){ navigator.clipboard.writeText($('backupText').value).then(()=>alert('تم النسخ ✅')); } });
 $('restoreTextBtn').addEventListener('click', () => {
-  const txt = $('restoreText').value.trim();
+  let txt = $('restoreText').value.trim();
   if(!txt) return alert('الصق النص أولاً');
+  if(txt.includes('BACKUP:')) txt = txt.split('BACKUP:')[1].trim();
   try {
     const parsed = JSON.parse(txt);
     data = { buy: Array.isArray(parsed.buy) ? parsed.buy : [], debt: Array.isArray(parsed.debt) ? parsed.debt : [], free: Array.isArray(parsed.free) ? parsed.free : [], exp: Array.isArray(parsed.exp) ? parsed.exp : [], log: Array.isArray(parsed.log) ? parsed.log : [] };
     save(); alert('تم استرجاع النسخة ✅');
   } catch { alert('النص مو كامل أو مو صحيح، انسخو كلو من جديد من التلفون القديم'); }
+});
+$('copyAllBtn').addEventListener('click', () => {
+  let t = `📊 كامل معلومات حساباتي - أحمد القواص\n📅 التاريخ: ${todayStr()}\n================================\n\n`;
+  t += `🛒 شراء / بيع (${data.buy.length}):\n`;
+  if(data.buy.length==0) t += `لا يوجد\n`;
+  data.buy.forEach(x=>{ t += `- ${x.item} | ${x.person||''} | ${x.type} | شراء ${fmt(x.buy,x.cur)} | بيع ${fmt(x.sell,x.cur)} | ربح ${fmt(x.sell-x.buy,x.cur)} | ${x.date} | ${x.note||''}\n`; });
+  t += `\n💸 دين (${data.debt.length}):\n`;
+  if(data.debt.length==0) t += `لا يوجد\n`;
+  data.debt.forEach(x=>{ t += `- ${x.person} | ${x.dir==='in'?'إلي عندو':'عليّ'} | كامل ${fmt(x.amount,x.cur)} | مدفوع ${fmt(x.paid||0,x.cur)} | باقي ${fmt(x.amount-(x.paid||0),x.cur)} | ${x.status} | استحقاق ${x.due||'-'} | ${x.note||''}\n`; });
+  t += `\n🧑‍💻 عمل حر (${data.free.length}):\n`;
+  if(data.free.length==0) t += `لا يوجد\n`;
+  data.free.forEach(x=>{ t += `- ${x.client} | ${x.work} | كامل ${fmt(x.amount,x.cur)} | مدفوع ${fmt(x.paid,x.cur)} | باقي ${fmt(x.amount-x.paid,x.cur)} | ${x.status} | ${x.date} | ${x.note||''}\n`; });
+  t += `\n💰 مصاريف (${data.exp.length}):\n`;
+  if(data.exp.length==0) t += `لا يوجد\n`;
+  data.exp.forEach(x=>{ t += `- ${x.item} | ${fmt(x.amount,x.cur)} | ${x.date} | ${x.note||''}\n`; });
+  t += `\n🧾 سجل الدفعات (${data.log.length}):\n`;
+  if(data.log.length==0) t += `لا يوجد\n`;
+  data.log.forEach(x=>{ t += `- ${x.person} | ${x.type} | ${fmt(x.amount,x.cur)} | باقي ${x.remain!==''?fmt(x.remain,x.cur):'-'} | ${x.date} | ${x.note||''}\n`; });
+  t += `\n================================\n🔒 نسخة احتياطية للاسترجاع (لا تحذفها):\nBACKUP:${JSON.stringify(data)}`;
+  $('allInfoText').value = t; $('allInfoText').style.display = 'block'; $('allInfoText').select();
+  try { document.execCommand('copy'); alert('تم نسخ كامل معلومات الموقع ✅ روح الصقا بواتساب لنفسك'); }
+  catch(e){ navigator.clipboard.writeText(t).then(()=>alert('تم النسخ ✅')); }
 });
 $('exportBtn').addEventListener('click', () => {
   let csv = 'النوع,الاسم,المبلغ,العملة,التاريخ,الحالة\n';
