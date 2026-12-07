@@ -39,21 +39,15 @@ input,select,textarea{width:100%;padding:11px;margin:5px 0;border-radius:10px;bo
   <input type="password" id="pass" placeholder="كلمة السر - الافتراضية 1234">
   <button class="btn" id="loginBtn">دخول</button>
 </div>
-
 <div id="app" class="hidden">
   <h1>💰 حساباتي</h1>
   <button class="btn" id="copyAllBtn" style="background:#25D366;color:#fff;margin-bottom:10px">📋 نسخ كامل معلومات الموقع</button>
-  <textarea id="allInfoText" readonly style="height:140px;display:none" placeholder="هون رح يطلع كامل معلومات الموقع"></textarea>
+  <textarea id="allInfoText" readonly style="height:140px;display:none"></textarea>
   <div id="dueAlert"></div>
   <div class="flex">
-    <select id="curFilter">
-      <option value="ALL">كل العملات (موحّد بالـ $)</option>
-      <option value="SYP">ليرة سورية</option>
-      <option value="USD">دولار</option>
-    </select>
+    <select id="curFilter"><option value="ALL">كل العملات (موحّد بالـ $)</option><option value="SYP">ليرة سورية</option><option value="USD">دولار</option></select>
     <input id="rate" type="number" value="15000" min="1" placeholder="سعر الدولار">
   </div>
-
   <div class="cards">
     <div class="card">💵 ربح سوري <b class="green" id="pSYP">0 ل.س</b></div>
     <div class="card">💵 ربح دولار <b class="green" id="pUSD">0 $</b></div>
@@ -64,7 +58,6 @@ input,select,textarea{width:100%;padding:11px;margin:5px 0;border-radius:10px;bo
     <div class="card">🧑‍💻 عمل حر باقي <b class="gold" id="tFree">0</b></div>
     <div class="card">📦 رأس المال <b id="tCap">0</b></div>
   </div>
-
   <div class="tabs" id="tabs">
     <button class="tab active" data-tab="buy">شراء / بيع</button>
     <button class="tab" data-tab="debt">دين</button>
@@ -74,121 +67,57 @@ input,select,textarea{width:100%;padding:11px;margin:5px 0;border-radius:10px;bo
     <button class="tab" data-tab="clients">الزبائن</button>
     <button class="tab" data-tab="settings">إعدادات</button>
   </div>
-
   <div id="tab-buy" class="box tab-content">
     <h3>➕ شراء / بيع</h3>
-    <input id="b_item" placeholder="اسم الغرض">
-    <input id="b_person" placeholder="اسم الزبون / البائع">
-    <div class="flex">
-      <select id="b_type"><option value="شراء">شراء</option><option value="بيع">بيع</option></select>
-      <select id="b_cur"><option value="SYP">ل.س</option><option value="USD">$</option></select>
-    </div>
-    <div class="flex">
-      <input id="b_buy" type="number" placeholder="سعر الشراء">
-      <input id="b_sell" type="number" placeholder="سعر البيع">
-    </div>
-    <input id="b_date" type="date">
-    <textarea id="b_note" placeholder="ملاحظات"></textarea>
-    <button class="btn" id="addBuyBtn">حفظ ✅</button>
-    <input id="searchBuy" placeholder="🔍 بحث بالاسم أو الغرض...">
-    <div id="listBuy"></div>
+    <input id="b_item" placeholder="اسم الغرض"><input id="b_person" placeholder="اسم الزبون / البائع">
+    <div class="flex"><select id="b_type"><option value="شراء">شراء</option><option value="بيع">بيع</option></select><select id="b_cur"><option value="SYP">ل.س</option><option value="USD">$</option></select></div>
+    <div class="flex"><input id="b_buy" type="number" placeholder="سعر الشراء"><input id="b_sell" type="number" placeholder="سعر البيع"></div>
+    <input id="b_date" type="date"><textarea id="b_note" placeholder="ملاحظات"></textarea>
+    <button class="btn" id="addBuyBtn">حفظ ✅</button><input id="searchBuy" placeholder="🔍 بحث بالاسم أو الغرض..."><div id="listBuy"></div>
   </div>
-
   <div id="tab-debt" class="box tab-content hidden">
-    <h3>➕ دين جديد</h3>
-    <input id="d_person" placeholder="اسم الشخص">
-    <div class="flex">
-      <select id="d_dir"><option value="in">إلي عندو</option><option value="out">عليّ</option></select>
-      <select id="d_cur"><option value="SYP">ل.س</option><option value="USD">$</option></select>
-    </div>
-    <input id="d_amount" type="number" placeholder="المبلغ الكامل">
-    <div class="flex">
-      <input id="d_date" type="date">
-      <input id="d_due" type="date">
-    </div>
-    <select id="d_status"><option value="معلق">معلق</option><option value="مدفوع">مدفوع</option></select>
-    <textarea id="d_note" placeholder="سبب الدين"></textarea>
-    <button class="btn" id="addDebtBtn">حفظ الدين ✅</button>
-    <div id="listDebt"></div>
+    <h3>➕ دين جديد</h3><input id="d_person" placeholder="اسم الشخص">
+    <div class="flex"><select id="d_dir"><option value="in">إلي عندو</option><option value="out">عليّ</option></select><select id="d_cur"><option value="SYP">ل.س</option><option value="USD">$</option></select></div>
+    <input id="d_amount" type="number" placeholder="المبلغ الكامل"><div class="flex"><input id="d_date" type="date"><input id="d_due" type="date"></div>
+    <select id="d_status"><option value="معلق">معلق</option><option value="مدفوع">مدفوع</option></select><textarea id="d_note" placeholder="سبب الدين"></textarea>
+    <button class="btn" id="addDebtBtn">حفظ الدين ✅</button><div id="listDebt"></div>
   </div>
-
   <div id="tab-free" class="box tab-content hidden">
-    <h3>➕ عمل حر</h3>
-    <input id="f_client" placeholder="اسم الزبون">
-    <input id="f_work" placeholder="نوع الشغل">
-    <div class="flex">
-      <input id="f_amount" type="number" placeholder="المبلغ الكامل">
-      <select id="f_cur"><option value="SYP">ل.س</option><option value="USD">$</option></select>
-    </div>
-    <div class="flex">
-      <input id="f_paid" type="number" placeholder="المدفوع">
-      <select id="f_status"><option value="قيد التنفيذ">قيد التنفيذ</option><option value="منجز">منجز</option><option value="معلق">معلق</option></select>
-    </div>
-    <input id="f_date" type="date">
-    <textarea id="f_note" placeholder="تفاصيل"></textarea>
-    <button class="btn" id="addFreeBtn">حفظ ✅</button>
-    <div id="listFree"></div>
+    <h3>➕ عمل حر</h3><input id="f_client" placeholder="اسم الزبون"><input id="f_work" placeholder="نوع الشغل">
+    <div class="flex"><input id="f_amount" type="number" placeholder="المبلغ الكامل"><select id="f_cur"><option value="SYP">ل.س</option><option value="USD">$</option></select></div>
+    <div class="flex"><input id="f_paid" type="number" placeholder="المدفوع"><select id="f_status"><option value="قيد التنفيذ">قيد التنفيذ</option><option value="منجز">منجز</option><option value="معلق">معلق</option></select></div>
+    <input id="f_date" type="date"><textarea id="f_note" placeholder="تفاصيل"></textarea><button class="btn" id="addFreeBtn">حفظ ✅</button><div id="listFree"></div>
   </div>
-
   <div id="tab-exp" class="box tab-content hidden">
-    <h3>➕ مصروف جديد</h3>
-    <input id="e_item" placeholder="شو صرفت؟ أجار، بنزين، أكل...">
-    <div class="flex">
-      <input id="e_amount" type="number" placeholder="المبلغ">
-      <select id="e_cur"><option value="SYP">ل.س</option><option value="USD">$</option></select>
-    </div>
-    <input id="e_date" type="date">
-    <textarea id="e_note" placeholder="ملاحظات"></textarea>
-    <button class="btn" id="addExpBtn">حفظ المصروف ✅</button>
-    <div id="listExp"></div>
+    <h3>➕ مصروف جديد</h3><input id="e_item" placeholder="شو صرفت؟"><div class="flex"><input id="e_amount" type="number" placeholder="المبلغ"><select id="e_cur"><option value="SYP">ل.س</option><option value="USD">$</option></select></div>
+    <input id="e_date" type="date"><textarea id="e_note" placeholder="ملاحظات"></textarea><button class="btn" id="addExpBtn">حفظ المصروف ✅</button><div id="listExp"></div>
   </div>
-
   <div id="tab-log" class="box tab-content hidden">
-    <h3>🧾 سجل الدفعات - دفع / استلام</h3>
-    <p class="small">سجل أي دفعة هون، وبعدين شاركها مع الشخص كوصل واتساب.</p>
-    <input id="l_person" placeholder="اسم الشخص">
-    <div class="flex">
-      <select id="l_type">
-        <option value="استلمت منه">✅ استلمت منه</option>
-        <option value="دفعت له">💸 دفعت له</option>
-      </select>
-      <select id="l_cur"><option value="SYP">ل.س</option><option value="USD">$</option></select>
-    </div>
-    <div class="flex">
-      <input id="l_amount" type="number" placeholder="مبلغ الدفعة">
-      <input id="l_remain" type="number" placeholder="الباقي عليه / عليك (اختياري)">
-    </div>
-    <input id="l_date" type="date">
-    <input id="l_phone" placeholder="رقم واتساب الشخص (اختياري) مثال 9639XXXXXXXX">
-    <textarea id="l_note" placeholder="سبب الدفعة - مثلاً: دفعة موبايل نوت 13"></textarea>
-    <button class="btn" id="addLogBtn">حفظ الدفعة + سجل ✅</button>
-    <input id="searchLog" placeholder="🔍 بحث باسم الشخص...">
-    <div id="listLog"></div>
+    <h3>🧾 سجل الدفعات</h3><input id="l_person" placeholder="اسم الشخص">
+    <div class="flex"><select id="l_type"><option value="استلمت منه">✅ استلمت منه</option><option value="دفعت له">💸 دفعت له</option></select><select id="l_cur"><option value="SYP">ل.س</option><option value="USD">$</option></select></div>
+    <div class="flex"><input id="l_amount" type="number" placeholder="مبلغ الدفعة"><input id="l_remain" type="number" placeholder="الباقي عليه / عليك"></div>
+    <input id="l_date" type="date"><input id="l_phone" placeholder="رقم واتساب الشخص"><textarea id="l_note" placeholder="سبب الدفعة"></textarea>
+    <button class="btn" id="addLogBtn">حفظ الدفعة + سجل ✅</button><input id="searchLog" placeholder="🔍 بحث باسم الشخص..."><div id="listLog"></div>
   </div>
-
   <div id="tab-clients" class="box tab-content hidden">
-    <h3>👥 الزبائن والأشخاص</h3>
-    <div id="listClients"></div>
+    <h3>👥 الزبائن والأشخاص</h3><div id="listClients"></div>
     <button class="btn" id="exportBtn" style="margin-top:12px">📥 تصدير CSV (Excel)</button>
     <button class="btn" style="background:#22c55e;margin-top:8px" id="backupBtn">💾 تحميل نسخة احتياطية</button>
     <button class="btn" style="background:#25D366;margin-top:8px" id="copyBackupBtn">📋 نسخ النسخة كنص - بدون ملف</button>
-    <textarea id="backupText" readonly placeholder="هون رح يطلع نص النسخة، انسخو وابعته واتساب لنفسك" style="height:120px;display:none"></textarea>
+    <textarea id="backupText" readonly style="height:120px;display:none"></textarea>
     <button class="btn" id="copyBackupTextBtn" style="background:#facc15;color:#000;margin-top:8px;display:none">📋 اضغط للنسخ</button>
   </div>
-
   <div id="tab-settings" class="box tab-content hidden">
-    <h3>⚙️ إعدادات</h3>
-    <input id="newPass" placeholder="كلمة سر جديدة">
-    <button class="btn" id="changePassBtn">تغيير كلمة السر</button>
-    <p style="margin-top:14px">استرجاع نسخة احتياطية - بدون اختيار ملف:</p>
-    <textarea id="restoreText" placeholder="الصق هون النص اللي نسختو من التلفون القديم - كلو كامل"></textarea>
+    <h3>⚙️ إعدادات</h3><input id="newPass" placeholder="كلمة سر جديدة"><button class="btn" id="changePassBtn">تغيير كلمة السر</button>
+    <p style="margin-top:14px">استرجاع نسخة احتياطية:</p><textarea id="restoreText" placeholder="الصق هون النص"></textarea>
     <button class="btn" id="restoreTextBtn" style="background:#3b82f6;color:#fff">استرجاع من النص المنسوخ ✅</button>
-    <p class="small" style="margin-top:8px">إذا كنت ناسخ من زر (نسخ كامل معلومات الموقع) الصق كل النص، البرنامج رح يلاقي كلمة BACKUP لحالو ويرجعها.</p>
     <button class="btn" id="clearBtn" style="background:#ef4444;color:#fff;margin-top:12px">🗑️ مسح كل البيانات</button>
   </div>
 </div>
-
 <script>
+// === معلوماتك محطوطة هون جوات الكود ===
+const RESTORED_DATA = {"buy":[{"item":"Note 10S","person":"أحمد القبة","type":"شراء","cur":"SYP","buy":1500000,"sell":0,"date":"2026-11-30","note":""},{"item":"Redmi 13X","person":"ربيع","type":"شراء","cur":"SYP","buy":2000000,"sell":0,"date":"2026-12-02","note":"١٥٩۰۰ سعر الصرف"},{"item":"Rc سَنفور","person":"شذى","type":"شراء","cur":"SYP","buy":650000,"sell":0,"date":"2026-11-27","note":""},{"item":"كمون","person":"مخزون","type":"شراء","cur":"SYP","buy":1500000,"sell":0,"date":"2026-11-27","note":""},{"item":"حَلق ذَهب","person":"صائِغ","type":"شراء","cur":"USD","buy":250,"sell":0,"date":"2026-04-30","note":"1.80غ"}],"debt":[{"person":"أمي","dir":"out","cur":"SYP","amount":257500,"paid":0,"date":"2026-12-02","due":"","status":"معلق","note":"إكمال سعر جهاز"},{"person":"أمي","dir":"out","cur":"SYP","amount":150000,"paid":0,"date":"2026-12-01","due":"","status":"معلق","note":"تلبية إحتياج الفَروج"},{"person":"أمي زينب دوم","dir":"out","cur":"USD","amount":400,"paid":0,"date":"2026-11-27","due":"2026-11-27","status":"معلق","note":"تشغيل"}],"free":[{"client":"عبداللّٰه دوم","work":"زراعة زيتون","amount":42000,"paid":0,"cur":"SYP","status":"قيد التنفيذ","date":"2026-12-07","note":"3 ساعات"},{"client":"طلال دوم","work":"زراعة زيتون","amount":42000,"paid":0,"cur":"SYP","status":"قيد التنفيذ","date":"2026-12-06","note":"3 ساعات"},{"client":"طلال دوم","work":"زراعة زيتون","amount":42000,"paid":0,"cur":"SYP","status":"قيد التنفيذ","date":"2026-12-05","note":"3 ساعات"},{"client":"سليمان المصري (أبو مجتبى)","work":"زراعة زيتون","amount":0,"paid":0,"cur":"SYP","status":"قيد التنفيذ","date":"2026-12-05","note":"4 ساعة"},{"client":"سليمان المصري(أبو مجتبى)","work":"زراعة زيتون","amount":0,"paid":0,"cur":"SYP","status":"قيد التنفيذ","date":"2026-12-04","note":"2 ساعة"},{"client":"سليمان المصري(أبو مجتبى)","work":"زراعة زيتون","amount":0,"paid":0,"cur":"SYP","status":"قيد التنفيذ","date":"2026-12-01","note":"3.5 ساعات عمل"},{"client":"سليمان المصري(أبو مجتبى)","work":"زراعة زيتون","amount":0,"paid":0,"cur":"SYP","status":"معلق","date":"2026-12-02","note":"3 ساعات عمل"},{"client":"أحمد فواز الفوعاني","work":"قطاف زيتون","amount":35000,"paid":0,"cur":"SYP","status":"قيد التنفيذ","date":"2026-11-29","note":"ثلاث ساعات ونصف"},{"client":"محمد عبد الدايم","work":"قطاف زيتون","amount":20000,"paid":0,"cur":"SYP","status":"معلق","date":"2026-11-30","note":"٢ ساعة"},{"client":"غسان الفوعاني","work":"قطاف زَيتون","amount":225000,"paid":225000,"cur":"SYP","status":"منجز","date":"2026-11-27","note":""},{"client":"خالي نَواف","work":"قطاف زَيتون","amount":570000,"paid":0,"cur":"SYP","status":"معلق","date":"2026-11-27","note":"٥٧ ساعة عَمل"},{"client":"خالي نَواف","work":"نطارة","amount":2600000,"paid":1590000,"cur":"SYP","status":"قيد التنفيذ","date":"2026-11-27","note":"١۰۰ دولار"}],"exp":[{"item":"بيليت للصيصان","amount":30000,"cur":"SYP","date":"2026-12-02","note":""}],"log":[{"person":"سالم أخي","type":"دفعت له","cur":"SYP","amount":75000,"remain":0,"date":"2026-12-06","phone":"","note":"دفعة دين - شراء ١٠ كيلو علف للفروج"},{"person":"شذى أختي","type":"دفعت له","cur":"SYP","amount":150000,"remain":0,"date":"2026-12-03","phone":"","note":"دفعة دين - دين في حمص"},{"person":"شذى أختي","type":"دفعت له","cur":"SYP","amount":130000,"remain":0,"date":"2026-12-03","phone":"","note":"دفعة دين - شراء بوط"}]};
+if(!localStorage.getItem('myAcc2_restored_v3')){ localStorage.setItem('myAcc2', JSON.stringify(RESTORED_DATA)); localStorage.setItem('myAcc2_restored_v3','1'); }
 let raw = JSON.parse(localStorage.getItem('myAcc2') || '{"buy":[],"debt":[],"free":[],"exp":[]}');
 let data = { buy: raw.buy||[], debt: raw.debt||[], free: raw.free||[], exp: raw.exp||[], log: raw.log||[] };
 let pass = localStorage.getItem('myPass') || '1234';
@@ -215,10 +144,10 @@ function showReceiptPopup(text, phone){
   window._lastReceipt = text; window._lastPhone = (phone||'').replace(/\D/g,'');
   let div = document.createElement('div'); div.id = 'receiptPopup';
   div.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.85);z-index:999;display:flex;align-items:center;justify-content:center;padding:15px';
-  div.innerHTML = `<div style="background:#1e293b;width:100%;max-width:420px;border-radius:16px;padding:18px;text-align:center"><h3 style="margin:0 0 10px">🧾 الوصل جاهز</h3><textarea id="receiptTextArea" readonly style="height:170px;text-align:right;direction:rtl;background:#0f172a">${text}</textarea><button onclick="copyReceiptText()" style="background:#facc15;color:#000;width:100%;font-size:16px">📋 نسخ الوصل</button><button onclick="openWhatsAppShare()" style="background:#25D366;color:#fff;width:100%;font-size:16px;margin-top:8px">📤 فتح واتساب</button><button onclick="document.getElementById('receiptPopup').remove()" style="background:#334155;color:#fff;width:100%;margin-top:8px">إغلاق</button><p style="font-size:12px;color:#94a3b8;margin-top:10px">إذا ما فتح الواتساب، اكبس نسخ وروح الصقو بالمحادثة يدوياً</p></div>`;
+  div.innerHTML = `<div style="background:#1e293b;width:100%;max-width:420px;border-radius:16px;padding:18px;text-align:center"><h3 style="margin:0 0 10px">🧾 الوصل جاهز</h3><textarea id="receiptTextArea" readonly style="height:170px;text-align:right;direction:rtl;background:#0f172a">${text}</textarea><button onclick="copyReceiptText()" style="background:#facc15;color:#000;width:100%;font-size:16px">📋 نسخ الوصل</button><button onclick="openWhatsAppShare()" style="background:#25D366;color:#fff;width:100%;font-size:16px;margin-top:8px">📤 فتح واتساب</button><button onclick="document.getElementById('receiptPopup').remove()" style="background:#334155;color:#fff;width:100%;margin-top:8px">إغلاق</button></div>`;
   document.body.appendChild(div);
 }
-window.copyReceiptText = function(){ let ta = document.getElementById('receiptTextArea'); ta.select(); ta.setSelectionRange(0, 99999); try{ document.execCommand('copy'); alert('تم النسخ ✅ روح الصقو بالمحادثة'); } catch(e){ navigator.clipboard.writeText(window._lastReceipt).then(()=>alert('تم النسخ ✅')); } };
+window.copyReceiptText = function(){ let ta = document.getElementById('receiptTextArea'); ta.select(); ta.setSelectionRange(0, 99999); try{ document.execCommand('copy'); alert('تم النسخ ✅'); } catch(e){ navigator.clipboard.writeText(window._lastReceipt).then(()=>alert('تم النسخ ✅')); } };
 window.openWhatsAppShare = function(){ let url = window._lastPhone ? 'https://wa.me/'+window._lastPhone+'?text='+encodeURIComponent(window._lastReceipt) : 'https://wa.me/?text='+encodeURIComponent(window._lastReceipt); window.location.href = url; };
 window.shareLog = function(i){ showReceiptPopup(receiptText(data.log[i]), data.log[i].phone); };
 window.copyLog = function(i){ showReceiptPopup(receiptText(data.log[i]), data.log[i].phone); };
@@ -241,48 +170,23 @@ $('addBuyBtn').addEventListener('click', () => { const o = { item: $('b_item').v
 $('addDebtBtn').addEventListener('click', () => { const o = { person: $('d_person').value.trim(), dir: $('d_dir').value, cur: $('d_cur').value, amount: +$('d_amount').value || 0, paid: 0, date: $('d_date').value || todayStr(), due: $('d_due').value, status: $('d_status').value, note: $('d_note').value.trim() }; if (!o.person) return alert('اكتب اسم الشخص'); if (editIndex.debt >= 0) { o.paid = data.debt[editIndex.debt].paid || 0; if (o.status === 'مدفوع' && o.paid < o.amount) o.paid = o.amount; data.debt[editIndex.debt] = o; editIndex.debt = -1; } else { if (o.status === 'مدفوع') o.paid = o.amount; data.debt.unshift(o); } resetForm('d'); save(); });
 $('addFreeBtn').addEventListener('click', () => { const o = { client: $('f_client').value.trim(), work: $('f_work').value.trim(), amount: +$('f_amount').value || 0, paid: +$('f_paid').value || 0, cur: $('f_cur').value, status: $('f_status').value, date: $('f_date').value || todayStr(), note: $('f_note').value.trim() }; if (!o.client) return alert('اكتب اسم الزبون'); if (editIndex.free >= 0) { data.free[editIndex.free] = o; editIndex.free = -1; } else data.free.unshift(o); resetForm('f'); save(); });
 $('addExpBtn').addEventListener('click', () => { const o = { item: $('e_item').value.trim(), amount: +$('e_amount').value || 0, cur: $('e_cur').value, date: $('e_date').value || todayStr(), note: $('e_note').value.trim() }; if (!o.item) return alert('اكتب شو صرفت'); if (editIndex.exp >= 0) { data.exp[editIndex.exp] = o; editIndex.exp = -1; } else data.exp.unshift(o); resetForm('e'); save(); });
-$('addLogBtn').addEventListener('click', () => { const o = { person: $('l_person').value.trim(), type: $('l_type').value, cur: $('l_cur').value, amount: +$('l_amount').value || 0, remain: $('l_remain').value === '' ? '' : +$('l_remain').value, date: $('l_date').value || todayStr(), phone: $('l_phone').value.trim(), note: $('l_note').value.trim() }; if (!o.person) return alert('اكتب اسم الشخص'); if (!o.amount) return alert('اكتب مبلغ الدفعة'); if (editIndex.log >= 0) { data.log[editIndex.log] = o; editIndex.log = -1; } else data.log.unshift(o); resetForm('l'); save(); alert('تم الحفظ ✅ روح على السجل وكبس مشاركة'); });
+$('addLogBtn').addEventListener('click', () => { const o = { person: $('l_person').value.trim(), type: $('l_type').value, cur: $('l_cur').value, amount: +$('l_amount').value || 0, remain: $('l_remain').value === '' ? '' : +$('l_remain').value, date: $('l_date').value || todayStr(), phone: $('l_phone').value.trim(), note: $('l_note').value.trim() }; if (!o.person) return alert('اكتب اسم الشخص'); if (!o.amount) return alert('اكتب مبلغ الدفعة'); if (editIndex.log >= 0) { data.log[editIndex.log] = o; editIndex.log = -1; } else data.log.unshift(o); resetForm('l'); save(); alert('تم الحفظ ✅'); });
 $('changePassBtn').addEventListener('click', () => { const np = $('newPass').value.trim(); if (!np) return alert('اكتب كلمة سر جديدة'); pass = np; localStorage.setItem('myPass', pass); $('newPass').value = ''; alert('تم تغيير كلمة السر ✅'); });
-$('clearBtn').addEventListener('click', () => { if (confirm('متأكد تمسح كل البيانات؟ لا يمكن التراجع!')) { data = { buy: [], debt: [], free: [], exp: [], log: [] }; save(); } });
+$('clearBtn').addEventListener('click', () => { if (confirm('متأكد تمسح كل البيانات؟')) { data = { buy: [], debt: [], free: [], exp: [], log: [] }; localStorage.removeItem('myAcc2_restored_v3'); save(); } });
 $('backupBtn').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); a.download = 'نسخة-حساباتي-' + todayStr() + '.json'; a.click(); });
-$('copyBackupBtn').addEventListener('click', () => {
-  const txt = JSON.stringify(data);
-  $('backupText').value = txt; $('backupText').style.display = 'block'; $('copyBackupTextBtn').style.display = 'block'; $('backupText').select();
-  try { document.execCommand('copy'); alert('تم النسخ ✅ النص طلع تحت، حددو كلو وانسخو وابعته واتساب لنفسك'); }
-  catch(e){ navigator.clipboard.writeText(txt).then(()=>alert('تم النسخ ✅ روح الصقو بواتساب')); }
-});
+$('copyBackupBtn').addEventListener('click', () => { const txt = JSON.stringify(data); $('backupText').value = txt; $('backupText').style.display = 'block'; $('copyBackupTextBtn').style.display = 'block'; $('backupText').select(); try { document.execCommand('copy'); alert('تم النسخ ✅'); } catch(e){ navigator.clipboard.writeText(txt).then(()=>alert('تم النسخ ✅')); } });
 $('copyBackupTextBtn').addEventListener('click', () => { $('backupText').select(); $('backupText').setSelectionRange(0, 999999); try{ document.execCommand('copy'); alert('تم النسخ ✅'); } catch(e){ navigator.clipboard.writeText($('backupText').value).then(()=>alert('تم النسخ ✅')); } });
-$('restoreTextBtn').addEventListener('click', () => {
-  let txt = $('restoreText').value.trim();
-  if(!txt) return alert('الصق النص أولاً');
-  if(txt.includes('BACKUP:')) txt = txt.split('BACKUP:')[1].trim();
-  try {
-    const parsed = JSON.parse(txt);
-    data = { buy: Array.isArray(parsed.buy) ? parsed.buy : [], debt: Array.isArray(parsed.debt) ? parsed.debt : [], free: Array.isArray(parsed.free) ? parsed.free : [], exp: Array.isArray(parsed.exp) ? parsed.exp : [], log: Array.isArray(parsed.log) ? parsed.log : [] };
-    save(); alert('تم استرجاع النسخة ✅');
-  } catch { alert('النص مو كامل أو مو صحيح، انسخو كلو من جديد من التلفون القديم'); }
-});
+$('restoreTextBtn').addEventListener('click', () => { let txt = $('restoreText').value.trim(); if(!txt) return alert('الصق النص أولاً'); if(txt.includes('BACKUP:')) txt = txt.split('BACKUP:')[1].trim(); try { const parsed = JSON.parse(txt); data = { buy: parsed.buy||[], debt: parsed.debt||[], free: parsed.free||[], exp: parsed.exp||[], log: parsed.log||[] }; save(); alert('تم استرجاع النسخة ✅'); } catch { alert('النص مو كامل'); } });
 $('copyAllBtn').addEventListener('click', () => {
   let t = `📊 كامل معلومات حساباتي - أحمد القواص\n📅 التاريخ: ${todayStr()}\n================================\n\n`;
-  t += `🛒 شراء / بيع (${data.buy.length}):\n`;
-  if(data.buy.length==0) t += `لا يوجد\n`;
-  data.buy.forEach(x=>{ t += `- ${x.item} | ${x.person||''} | ${x.type} | شراء ${fmt(x.buy,x.cur)} | بيع ${fmt(x.sell,x.cur)} | ربح ${fmt(x.sell-x.buy,x.cur)} | ${x.date} | ${x.note||''}\n`; });
-  t += `\n💸 دين (${data.debt.length}):\n`;
-  if(data.debt.length==0) t += `لا يوجد\n`;
-  data.debt.forEach(x=>{ t += `- ${x.person} | ${x.dir==='in'?'إلي عندو':'عليّ'} | كامل ${fmt(x.amount,x.cur)} | مدفوع ${fmt(x.paid||0,x.cur)} | باقي ${fmt(x.amount-(x.paid||0),x.cur)} | ${x.status} | استحقاق ${x.due||'-'} | ${x.note||''}\n`; });
-  t += `\n🧑‍💻 عمل حر (${data.free.length}):\n`;
-  if(data.free.length==0) t += `لا يوجد\n`;
-  data.free.forEach(x=>{ t += `- ${x.client} | ${x.work} | كامل ${fmt(x.amount,x.cur)} | مدفوع ${fmt(x.paid,x.cur)} | باقي ${fmt(x.amount-x.paid,x.cur)} | ${x.status} | ${x.date} | ${x.note||''}\n`; });
-  t += `\n💰 مصاريف (${data.exp.length}):\n`;
-  if(data.exp.length==0) t += `لا يوجد\n`;
-  data.exp.forEach(x=>{ t += `- ${x.item} | ${fmt(x.amount,x.cur)} | ${x.date} | ${x.note||''}\n`; });
-  t += `\n🧾 سجل الدفعات (${data.log.length}):\n`;
-  if(data.log.length==0) t += `لا يوجد\n`;
-  data.log.forEach(x=>{ t += `- ${x.person} | ${x.type} | ${fmt(x.amount,x.cur)} | باقي ${x.remain!==''?fmt(x.remain,x.cur):'-'} | ${x.date} | ${x.note||''}\n`; });
+  t += `🛒 شراء / بيع (${data.buy.length}):\n`; data.buy.forEach(x=>{ t += `- ${x.item} | ${x.person||''} | ${x.type} | شراء ${fmt(x.buy,x.cur)} | بيع ${fmt(x.sell,x.cur)} | ربح ${fmt(x.sell-x.buy,x.cur)} | ${x.date} | ${x.note||''}\n`; });
+  t += `\n💸 دين (${data.debt.length}):\n`; data.debt.forEach(x=>{ t += `- ${x.person} | ${x.dir==='in'?'إلي عندو':'عليّ'} | كامل ${fmt(x.amount,x.cur)} | مدفوع ${fmt(x.paid||0,x.cur)} | باقي ${fmt(x.amount-(x.paid||0),x.cur)} | ${x.status} | استحقاق ${x.due||'-'} | ${x.note||''}\n`; });
+  t += `\n🧑‍💻 عمل حر (${data.free.length}):\n`; data.free.forEach(x=>{ t += `- ${x.client} | ${x.work} | كامل ${fmt(x.amount,x.cur)} | مدفوع ${fmt(x.paid,x.cur)} | باقي ${fmt(x.amount-x.paid,x.cur)} | ${x.status} | ${x.date} | ${x.note||''}\n`; });
+  t += `\n💰 مصاريف (${data.exp.length}):\n`; data.exp.forEach(x=>{ t += `- ${x.item} | ${fmt(x.amount,x.cur)} | ${x.date} | ${x.note||''}\n`; });
+  t += `\n🧾 سجل الدفعات (${data.log.length}):\n`; data.log.forEach(x=>{ t += `- ${x.person} | ${x.type} | ${fmt(x.amount,x.cur)} | باقي ${x.remain!==''?fmt(x.remain,x.cur):'-'} | ${x.date} | ${x.note||''}\n`; });
   t += `\n================================\n🔒 نسخة احتياطية للاسترجاع (لا تحذفها):\nBACKUP:${JSON.stringify(data)}`;
   $('allInfoText').value = t; $('allInfoText').style.display = 'block'; $('allInfoText').select();
-  try { document.execCommand('copy'); alert('تم نسخ كامل معلومات الموقع ✅ روح الصقا بواتساب لنفسك'); }
-  catch(e){ navigator.clipboard.writeText(t).then(()=>alert('تم النسخ ✅')); }
+  try { document.execCommand('copy'); alert('تم نسخ كامل معلومات الموقع ✅'); } catch(e){ navigator.clipboard.writeText(t).then(()=>alert('تم النسخ ✅')); }
 });
 $('exportBtn').addEventListener('click', () => {
   let csv = 'النوع,الاسم,المبلغ,العملة,التاريخ,الحالة\n';
